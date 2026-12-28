@@ -1,0 +1,140 @@
+//! The natives of "me": `me.create` and `person.me.choose`, written over the host words of the module (`module_write_*`, behind the module key).
+//!
+//! Pattern: Template method over the shared host – the host serves the generic words; these two are the module's own, human-only words.
+//! The person's own hand only: a run, an AI seat, a bot and a machine are refused by the host (`actor-not-a-person`). `describes` is filled
+//! by the host from the stamp (never a parameter), the primary record is the one `one_per_owner` record of the kind `primary`.
+
+use std::fmt;
+
+use fs_core_door_client::{Verified, WriteGrant};
+use fs_core_object_host::{ModuleKey, ObjectHost, Refusal};
+use fs_core_value::BasicValue as _;
+use fs_object::ObjectId;
+
+const PERSON: &str = "Person";
+const PRIMARY: &str = "Primary";
+
+/// Why a native of "me" did not do what was asked.
+#[derive(Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum MeFault {
+    /// The host refused (its code word names why: `actor-not-a-person`, `record-unseen`, `changed`, ...).
+    Host(Refusal),
+    /// The record does not describe the caller's actor: only a record that describes you can become your primary one.
+    NotDescribingYou,
+}
+
+impl MeFault {
+    /// The stable word of the fault.
+    #[must_use]
+    pub fn word(&self) -> String {
+        match self {
+            Self::Host(refusal) => refusal.code().to_owned(),
+            Self::NotDescribingYou => "not-describing-you".to_owned(),
+        }
+    }
+}
+
+impl fmt::Display for MeFault {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.word())
+    }
+}
+
+impl std::error::Error for MeFault {}
+
+impl From<Refusal> for MeFault {
+    fn from(refusal: Refusal) -> Self {
+        Self::Host(refusal)
+    }
+}
+
+/// What `me.create` made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MeCreated {
+    /// The new person record (it describes the caller's actor).
+    pub person: ObjectId,
+    /// Whether it became the primary record (the first one of the actor does; a later one does not, `person.me.choose` moves the pointer).
+    pub primary: bool,
+}
+
+/// `me.create`: makes a person record that describes the caller's actor (the host fills `describes` from the stamp) and published, and
+/// makes it the primary record when the actor has none yet.
+///
+/// # Errors
+/// [`MeFault::Host`]: `actor-not-a-person` for a run, an AI, a bot, a machine or a delegated call, `module-key-wrong`, and the refusals of
+/// the generic create (an empty or over-long name).
+pub async fn me_create(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    name: &str,
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<MeCreated, MeFault> {
+    let given = vec![
+        ("name".to_owned(), name.to_owned()),
+        ("published".to_owned(), "true".to_owned()),
+    ];
+    let made = host
+        .module_write_create(PERSON, key, &given, grant, now)
+        .await?;
+    let pointer = vec![("person".to_owned(), made.id.canonical())];
+    let primary = match host
+        .module_write_create(PRIMARY, key, &pointer, grant, now)
+        .await
+    {
+        Ok(_) => true,
+        Err(Refusal::OnePerOwnerTaken) => false,
+        Err(other) => return Err(other.into()),
+    };
+    Ok(MeCreated {
+        person: made.id,
+        primary,
+    })
+}
+
+/// `person.me.choose`: makes the record `person` the primary record of the caller's actor. The record must describe the caller's actor (so
+/// a stranger's record, or a contact that describes nobody, is refused) and be live. The one primary record is REWRITTEN, never a second made.
+///
+/// # Errors
+/// [`MeFault::NotDescribingYou`]; [`MeFault::Host`]: `record-unseen` (absent, trashed, another's), `actor-not-a-person`, `changed`.
+pub async fn me_choose(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    person: ObjectId,
+    call: &Verified,
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<(), MeFault> {
+    let row = host.get(PERSON, person, call).await?;
+    let mine = call.stamp().caller().canonical();
+    let describes = row
+        .values
+        .iter()
+        .find(|(name, _)| name == "describes")
+        .map(|(_, value)| value.as_str());
+    if describes != Some(mine.as_str()) {
+        return Err(MeFault::NotDescribingYou);
+    }
+    let pointer = vec![("person".to_owned(), person.canonical())];
+    let held = host.list(PRIMARY, call, None, 2).await?;
+    match held.records.first() {
+        Some(primary) => {
+            host.module_write_update(
+                PRIMARY,
+                primary.id,
+                key,
+                primary.revision,
+                &pointer,
+                grant,
+                now,
+            )
+            .await?;
+        }
+        None => {
+            host.module_write_create(PRIMARY, key, &pointer, grant, now)
+                .await?;
+        }
+    }
+    Ok(())
+}

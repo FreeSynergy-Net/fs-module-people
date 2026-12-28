@@ -5,7 +5,9 @@
 //! implements.
 
 mod directory;
+mod me;
 
 pub use directory::{
     DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, PersonDirectory,
 };
+pub use me::{MeCreated, MeFault, me_choose, me_create};

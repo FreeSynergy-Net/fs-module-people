@@ -1,0 +1,162 @@
+//! The natives of "me" on the rig of the kit: `me.create` and `person.me.choose` over the host words of the module.
+
+use std::path::Path;
+
+use fs_core_contract::Acting;
+use fs_core_value::BasicValue as _;
+use fs_module_people::{MeFault, me_choose, me_create};
+use fs_object_kit::{Rig, bot, me, person, run_call};
+
+const T0: i64 = 1_794_823_200_000;
+
+async fn rig() -> Rig {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    Rig::open(&folder, 1_000_000, T0)
+        .await
+        .expect("the sheet registers")
+}
+
+fn value(row: &fs_core_object_host::RecordRow, name: &str) -> Option<String> {
+    row.values
+        .iter()
+        .find(|(n, _)| n == name)
+        .map(|(_, v)| v.clone())
+}
+
+#[tokio::test]
+async fn me_create_makes_a_record_that_describes_the_caller_and_is_the_primary_one() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    let made = me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .expect("me.create");
+    assert!(made.primary);
+    let row = rig.host.get("Person", made.person, &ada).await.unwrap();
+    assert_eq!(value(&row, "describes"), Some(person(1).canonical()));
+    assert_eq!(value(&row, "published").as_deref(), Some("true"));
+    let held = rig.host.list("Primary", &ada, None, 10).await.unwrap();
+    assert_eq!(held.records.len(), 1);
+    assert_eq!(
+        value(&held.records[0], "person"),
+        Some(made.person.canonical())
+    );
+}
+
+#[tokio::test]
+async fn a_second_me_create_is_a_second_record_and_not_the_primary_one() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    let first = me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .unwrap();
+    let second = me_create(&rig.host, &rig.key, "Ada at work", &grant, T0 + 2)
+        .await
+        .unwrap();
+    assert!(first.primary && !second.primary);
+    let held = rig.host.list("Primary", &ada, None, 10).await.unwrap();
+    assert_eq!(held.records.len(), 1, "one primary record per owner");
+    assert_eq!(
+        value(&held.records[0], "person"),
+        Some(first.person.canonical())
+    );
+}
+
+#[tokio::test]
+async fn me_choose_rewrites_the_one_primary_record_and_never_makes_a_second() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    let first = me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .unwrap();
+    let second = me_create(&rig.host, &rig.key, "Ada at work", &grant, T0 + 2)
+        .await
+        .unwrap();
+    me_choose(&rig.host, &rig.key, second.person, &ada, &grant, T0 + 3)
+        .await
+        .expect("me.choose");
+    let held = rig.host.list("Primary", &ada, None, 10).await.unwrap();
+    assert_eq!(held.records.len(), 1);
+    assert_eq!(
+        value(&held.records[0], "person"),
+        Some(second.person.canonical())
+    );
+    assert_ne!(first.person, second.person);
+}
+
+#[tokio::test]
+async fn me_choose_refuses_a_record_that_does_not_describe_the_caller() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .unwrap();
+    // a plain contact of Ada: a generic create, it describes nobody
+    let contact = rig
+        .host
+        .create(
+            "Person",
+            &[("name".to_owned(), "Bob".to_owned())],
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .unwrap();
+    let refused = me_choose(&rig.host, &rig.key, contact.id, &ada, &grant, T0 + 3)
+        .await
+        .unwrap_err();
+    assert_eq!(refused, MeFault::NotDescribingYou);
+    // the record of another person is not even seen
+    let bea = me(2);
+    let bea_grant = bea.write().unwrap();
+    let hers = me_create(&rig.host, &rig.key, "Bea", &bea_grant, T0 + 4)
+        .await
+        .unwrap();
+    let refused = me_choose(&rig.host, &rig.key, hers.person, &ada, &grant, T0 + 5)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.word(), "record-unseen");
+}
+
+#[tokio::test]
+async fn only_a_persons_own_hand_may_say_who_it_is() {
+    let rig = rig().await;
+    let run = run_call(1, Acting::Person, 1);
+    let run_grant = run.write().unwrap();
+    let refused = me_create(&rig.host, &rig.key, "Ada", &run_grant, T0 + 1)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.word(), "actor-not-a-person", "a person-started run");
+    let ai = bot(3, 1);
+    let ai_grant = ai.write().unwrap();
+    let refused = me_create(&rig.host, &rig.key, "Ada", &ai_grant, T0 + 2)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.word(), "actor-not-a-person", "a bot");
+}
+
+#[tokio::test]
+async fn describes_is_never_a_parameter_and_the_primary_slot_is_not_taken_by_a_generic_create() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    let given = [
+        ("name".to_owned(), "Ada".to_owned()),
+        ("describes".to_owned(), "urn:uuid:other".to_owned()),
+    ];
+    let refused = rig
+        .host
+        .module_write_create("Person", &rig.key, &given, &grant, T0 + 1)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code(), "computed-column-given");
+    let refused = rig
+        .host
+        .create("Primary", &[], &grant, T0 + 2)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code(), "word-not-offered");
+}

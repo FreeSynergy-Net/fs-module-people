@@ -26,6 +26,8 @@ label = "people.person"
 names = "name"
 sees = [{ published = true }]
 sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
+# the columns only the module's own words write (module_write_*, behind the module key); `describes` is filled by the host from the stamp
+word_written = ["describes", "actor-kind", "actor-kind-reason", "published"]
 absent = [
   { function = "delete", reason = "people.absent.delete" },
 ]
@@ -41,7 +43,7 @@ field = [
   { name = "addresses", basic = "text", multiple = true, max = 16, label = "people.address" },
   { name = "notes", basic = "multilineText", label = "people.notes" },
   { name = "published", basic = "flag", read_only = true, label = "people.published" },
-  { name = "describes", basic = "text", read_only = true, label = "people.describes" },
+  { name = "describes", basic = "text", read_only = true, computed = "actor", label = "people.describes" },
   { name = "actorKind", basic = "text", read_only = true, label = "people.actor-kind" },
   { name = "actorKindReason", basic = "text", read_only = true, label = "people.actor-kind-reason" },
 ]
@@ -307,6 +309,22 @@ required = true
 label = "person.param.ai-role"
 hint = "person.hint.ai-role"
 order = 1
+
+# The primary record of a person: ONE per owner (the host keeps the slot, a trashed record keeps it until purge). It points at the person
+# record that describes the actor; set only by me.create and person.me.choose (module_write_*), read by its owner. The read set offers
+# get and list only: no generic create can take the slot.
+[[kinds]]
+kind = "primary"
+object = "Primary"
+ai_access = "no"
+label = "people.primary"
+names = "person"
+one_per_owner = true
+sets = [{ set = "read", version = 1 }]
+word_written = ["person"]
+field = [
+  { name = "person", basic = "reference", target = "Person", read_only = true, label = "people.primary-person" },
+]
 
 # The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the
 # mark; the actor id of `describes` does not leave (M4, row 12313). The group module's need for the account key is a card (CHECKLIST).

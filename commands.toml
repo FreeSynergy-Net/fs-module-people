@@ -1,7 +1,7 @@
 format = "fsp/1"
 role = "module"
 # The sheet of the people module (the contact records of persons and AI actors on the core object host). ONE kind `person`; the anchor is the
-# ACTOR (the account the door stamps): the read-only `describes` reference names it, written only by me.create, person.me.choose and the
+# ACTOR (the account the door stamps): the read-only `describes` field (the actor id as text until the account kind exists, then a reference) names it, written only by me.create, person.me.choose and the
 # accounts connection through the door (design rows of 28.12.: ideas/CUT-people-module-move-2026-12-28.md). Generic create, update, restore
 # and purge are the host's; the natives below are the module's own words. Slice A: the sheet; the natives' handlers follow (slice B).
 module = "people"
@@ -41,7 +41,7 @@ field = [
   { name = "addresses", basic = "text", multiple = true, max = 16, label = "people.address" },
   { name = "notes", basic = "multilineText", label = "people.notes" },
   { name = "published", basic = "flag", read_only = true, label = "people.published" },
-  { name = "describes", basic = "reference", target = "Actor", read_only = true, label = "people.describes" },
+  { name = "describes", basic = "text", read_only = true, label = "people.describes" },
   { name = "actorKind", basic = "text", read_only = true, label = "people.actor-kind" },
   { name = "actorKindReason", basic = "text", read_only = true, label = "people.actor-kind-reason" },
 ]

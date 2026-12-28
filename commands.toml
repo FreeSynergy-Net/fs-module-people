@@ -327,7 +327,7 @@ field = [
 ]
 
 # The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the
-# mark; the actor id of `describes` does not leave (M4, row 12313). The group module's need for the account key is a card (CHECKLIST).
+# mark; the actor id of `describes` does not leave (the neighbour read never carries the actor id). The group module's need for the account key is a card (CHECKLIST).
 [projections.names]
 words = ["people.names.get", "people.names.find", "person.facts"]
 kinds = [

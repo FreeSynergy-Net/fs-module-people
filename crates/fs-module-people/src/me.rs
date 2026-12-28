@@ -22,6 +22,8 @@ pub enum MeFault {
     Host(Refusal),
     /// The record does not describe the caller's actor: only a record that describes you can become your primary one.
     NotDescribingYou,
+    /// The record is the primary one of the caller: choose another first.
+    IsPrimary,
 }
 
 impl MeFault {
@@ -31,6 +33,7 @@ impl MeFault {
         match self {
             Self::Host(refusal) => refusal.code().to_owned(),
             Self::NotDescribingYou => "not-describing-you".to_owned(),
+            Self::IsPrimary => "is-primary".to_owned(),
         }
     }
 }
@@ -139,5 +142,35 @@ pub async fn me_choose(
                 .await?;
         }
     }
+    Ok(())
+}
+
+/// `person.delete`: moves the person record `person` to the trash, under the revision `expect` the person saw. The ONLY way a person
+/// record enters the trash (the generic delete is absent for the kind). The record the primary pointer names is refused: a person says
+/// who they are again (`person.me.choose`) before the old record may go.
+///
+/// # Errors
+/// [`MeFault::IsPrimary`]; [`MeFault::Host`]: `record-unseen` (absent, trashed, another's), `actor-not-a-person`, `changed`.
+pub async fn person_delete(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    person: ObjectId,
+    expect: u64,
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<(), MeFault> {
+    let call = grant.call();
+    host.get(PERSON, person, call).await?;
+    let held = host.list(PRIMARY, call, None, 2).await?;
+    let wanted = person.canonical();
+    let is_primary = held
+        .records
+        .iter()
+        .any(|r| r.values.iter().any(|(n, v)| n == "person" && *v == wanted));
+    if is_primary {
+        return Err(MeFault::IsPrimary);
+    }
+    host.module_write_trash(PERSON, person, key, expect, grant, now)
+        .await?;
     Ok(())
 }

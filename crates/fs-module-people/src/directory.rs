@@ -7,7 +7,8 @@
 //!
 //! The account id is the value of the read-only `describes` column and never leaves in a published read: the groups side names people by
 //! their person object ids and reaches the account only through this port. Binding an account to an EXISTING person needs that person's
-//! confirmation: `apply` then answers [`DirectoryFault::Pending`] and nothing is bound until the person confirmed (a workflow).
+//! confirmation: `apply` then answers [`DirectoryFault::Pending`] and nothing is bound until the person confirmed (a workflow). That
+//! confirmation comes from the person's own human-only native in this module, never inferred by the directory.
 
 use std::fmt;
 use std::future::Future;
@@ -18,6 +19,13 @@ use fs_object::ObjectId;
 pub const MAX_NAME_BYTES: usize = 256;
 /// The longest account id, in bytes.
 pub const MAX_ACCOUNT_BYTES: usize = 128;
+
+/// A character that never belongs in a display name: a control character (newline, NUL) or a bidirectional control (it can reorder
+/// what a reader sees).
+fn is_unsafe_char(c: char) -> bool {
+    c.is_control()
+        || matches!(c, '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+}
 
 /// An account as a directory should hold it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,15 +40,16 @@ impl DirectoryAccount {
     /// An account of the person `id`, checked.
     ///
     /// # Errors
-    /// [`DirectoryFault::NotPossible`] naming the field: an empty or over-long name, an empty or over-long account id, or an account id with
-    /// a space or a control character.
+    /// [`DirectoryFault::NotPossible`] naming the field: an empty or over-long name, a name with a control or bidirectional control
+    /// character, an empty or over-long account id, or an account id with a space or a control character.
     pub fn new(
         id: ObjectId,
         name: &str,
         account: &str,
         enabled: bool,
     ) -> Result<Self, DirectoryFault> {
-        if name.trim().is_empty() || name.len() > MAX_NAME_BYTES {
+        if name.trim().is_empty() || name.len() > MAX_NAME_BYTES || name.chars().any(is_unsafe_char)
+        {
             return Err(DirectoryFault::NotPossible("name"));
         }
         if account.is_empty()

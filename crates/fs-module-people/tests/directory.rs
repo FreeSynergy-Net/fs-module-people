@@ -29,6 +29,19 @@ fn an_account_is_checked_when_it_is_made() {
         refused(&"n".repeat(MAX_NAME_BYTES + 1), "a1"),
         DirectoryFault::NotPossible("name")
     );
+    for bad in [
+        "Ada\nBob",
+        "Ada\u{0}",
+        "Ada\u{202E}Bob",
+        "\u{2066}Ada",
+        "Ada\u{200F}",
+    ] {
+        assert_eq!(
+            refused(bad, "a1"),
+            DirectoryFault::NotPossible("name"),
+            "{bad:?}"
+        );
+    }
     assert_eq!(refused("Ada", ""), DirectoryFault::NotPossible("account"));
     assert_eq!(
         refused("Ada", "a b"),

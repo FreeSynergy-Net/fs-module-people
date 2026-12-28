@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="addon">
-  <id>net.freesynergy.modules.Person</id>
+  <id>net.freesynergy.modules.People</id>
   <extends>net.freesynergy.Starter</extends>
-  <name>Person</name>
-  <summary>FreeSynergy module person: the one person of an installation and its profiles as a service</summary>
+  <name>People</name>
+  <summary>FreeSynergy module people: the contact records of persons and AI actors on the core object host</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <url type="homepage">https://github.com/FreeSynergy-Net/fs-modules-person</url>
+  <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-people</url>
   <custom>
-    <value key="fs:provides">person@0.0.5</value>
+    <value key="fs:provides">people@0.1.0</value>
   </custom>
   <releases>
+    <release version="0.10.0"/>
     <release version="0.6.0"/>
     <release version="0.4.0"/>
     <release version="0.0.3"/>

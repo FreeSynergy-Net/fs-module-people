@@ -1,7 +1,6 @@
 # Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
 # (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
 # (unpacked .crate), never a git tag. The NEW version is read from the manifest of the package (no copy of the number here). No version of the package in the
-# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-person-ai:
 # the first entry is the next version). Runs on every tag, on every unreviewed/* push and by hand.
 name: semver
 on:
@@ -27,18 +26,8 @@ jobs:
         if: github.ref_type == 'tag'
         # a tag run names the version it releases (the pinned semver gate refuses a tag run without it)
         run: echo "TAG_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-      - name: semver fs-person
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f3a050fdaa5540f0619706bc9685d732dd20a3bf
+      - name: semver fs-module-people
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@505c9a465c61f4ebba7ceb55b8ea50f18b1346ef
         with:
-          package: fs-person
-          version: ${{ env.TAG_VERSION }}
-      - name: semver fs-person-service
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f3a050fdaa5540f0619706bc9685d732dd20a3bf
-        with:
-          package: fs-person-service
-          version: ${{ env.TAG_VERSION }}
-      - name: semver fs-person-ai
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f3a050fdaa5540f0619706bc9685d732dd20a3bf
-        with:
-          package: fs-person-ai
+          package: fs-module-people
           version: ${{ env.TAG_VERSION }}

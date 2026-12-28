@@ -1,5 +1,6 @@
 //! Rows of the person directory contract: the checks of an account, the words of the faults, and a fake directory that proves the shape.
 
+use std::future::Future;
 use std::sync::Mutex;
 
 use fs_module_people::{
@@ -86,37 +87,48 @@ impl PersonDirectory for Fake {
         "fake".to_owned()
     }
 
-    async fn read(&self, id: ObjectId) -> Result<Option<DirectoryAccount>, DirectoryFault> {
-        Ok(self
+    fn read(
+        &self,
+        id: ObjectId,
+    ) -> impl Future<Output = Result<Option<DirectoryAccount>, DirectoryFault>> + Send {
+        let found = self
             .held
             .lock()
             .unwrap()
             .iter()
             .find(|a| a.id() == id)
-            .cloned())
+            .cloned();
+        std::future::ready(Ok(found))
     }
 
-    async fn list(&self) -> Result<Vec<DirectoryAccount>, DirectoryFault> {
-        Ok(self.held.lock().unwrap().clone())
+    fn list(&self) -> impl Future<Output = Result<Vec<DirectoryAccount>, DirectoryFault>> + Send {
+        std::future::ready(Ok(self.held.lock().unwrap().clone()))
     }
 
-    async fn apply(&self, account: &DirectoryAccount) -> Result<(), DirectoryFault> {
+    fn apply(
+        &self,
+        account: &DirectoryAccount,
+    ) -> impl Future<Output = Result<(), DirectoryFault>> + Send {
         if account.id() == self.unconfirmed {
-            return Err(DirectoryFault::Pending(account.id()));
+            return std::future::ready(Err(DirectoryFault::Pending(account.id())));
         }
         let mut held = self.held.lock().unwrap();
         held.retain(|a| a.id() != account.id());
         held.push(account.clone());
-        Ok(())
+        std::future::ready(Ok(()))
     }
 
-    async fn remove(&self, id: ObjectId) -> Result<(), DirectoryFault> {
+    fn remove(&self, id: ObjectId) -> impl Future<Output = Result<(), DirectoryFault>> + Send {
         let mut held = self.held.lock().unwrap();
-        if let Some(at) = held.iter().position(|a| a.id() == id) {
-            let a = held[at].clone();
-            held[at] = DirectoryAccount::new(a.id(), a.name(), a.account(), false)?;
-        }
-        Ok(())
+        let outcome = match held.iter().position(|a| a.id() == id) {
+            Some(at) => {
+                let a = held[at].clone();
+                DirectoryAccount::new(a.id(), a.name(), a.account(), false)
+                    .map(|off| held[at] = off)
+            }
+            None => Ok(()),
+        };
+        std::future::ready(outcome)
     }
 }
 

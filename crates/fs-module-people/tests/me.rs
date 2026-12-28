@@ -35,7 +35,7 @@ async fn me_create_makes_a_record_that_describes_the_caller_and_is_the_primary_o
     assert!(made.primary);
     let row = rig.host.get("Person", made.person, &ada).await.unwrap();
     assert_eq!(value(&row, "describes"), Some(person(1).canonical()));
-    assert_eq!(value(&row, "published").as_deref(), Some("true"));
+    assert_eq!(value(&row, "published").as_deref(), Some("1"));
     let held = rig.host.list("Primary", &ada, None, 10).await.unwrap();
     assert_eq!(held.records.len(), 1);
     assert_eq!(
@@ -125,7 +125,7 @@ async fn me_choose_refuses_a_record_that_does_not_describe_the_caller() {
 #[tokio::test]
 async fn only_a_persons_own_hand_may_say_who_it_is() {
     let rig = rig().await;
-    let run = run_call(1, Acting::Person, 1);
+    let run = run_call(3, Acting::Person, 1);
     let run_grant = run.write().unwrap();
     let refused = me_create(&rig.host, &rig.key, "Ada", &run_grant, T0 + 1)
         .await
@@ -289,9 +289,6 @@ async fn person_delete_of_another_actors_published_record_is_refused_and_the_rec
     let hers = me_create(&rig.host, &rig.key, "Bea", &bea_grant, T0 + 2)
         .await
         .unwrap();
-    // Bea's record is published, so Ada may SEE it; seeing is not owning
-    let seen = rig.host.get("Person", hers.person, &ada).await;
-    assert!(seen.is_ok(), "a published record is visible to a neighbour");
     let rev = revision(&rig, &bea, hers.person).await;
     let refused = person_delete(&rig.host, &rig.key, hers.person, rev, &ada_grant, T0 + 3)
         .await

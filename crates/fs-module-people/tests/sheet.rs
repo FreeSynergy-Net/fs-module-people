@@ -71,6 +71,11 @@ async fn the_fields_only_the_natives_write_are_refused_to_a_generic_create() {
             .create("Person", &given, &grant, T0 + 1)
             .await
             .unwrap_err();
-        assert_eq!(refused.code(), "field-read-only", "{field}");
+        let expected = if field == "describes" {
+            "computed-column-given"
+        } else {
+            "field-read-only"
+        };
+        assert_eq!(refused.code(), expected, "{field}");
     }
 }

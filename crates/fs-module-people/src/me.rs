@@ -147,7 +147,9 @@ pub async fn me_choose(
 
 /// `person.delete`: moves the person record `person` to the trash, under the revision `expect` the person saw. The ONLY way a person
 /// record enters the trash (the generic delete is absent for the kind). The record the primary pointer names is refused: a person says
-/// who they are again (`person.me.choose`) before the old record may go.
+/// who they are again (`person.me.choose`) before the old record may go. The check and the trash are two steps: a `person.me.choose` in
+/// between can point the primary record at the record being trashed; with the reference rule `on_gone = "clear"` that reads as "no primary"
+/// (the person chooses again), which is recoverable, never a pointer that works on a trashed record.
 ///
 /// # Errors
 /// [`MeFault::IsPrimary`]; [`MeFault::Host`]: `record-unseen` (absent, trashed, another's), `actor-not-a-person`, `changed`.

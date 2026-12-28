@@ -1,4 +1,4 @@
-# Release of the module `people` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-people` (kind module).
+# Release of the module `people` on a version tag (fs-release caller, pinned) in LIBRARY MODE: the module is a native-linked library of the host (it ships no binary of its own), so the release is the Pre-release with the CHANGELOG section of the tag; no package is built here.
 name: release
 on:
   push: { tags: ["v*"] }
@@ -12,13 +12,9 @@ jobs:
   release:
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f3a050fdaa5540f0619706bc9685d732dd20a3bf
     with:
-      kind: module
-      # `name` is the HOST module name (RPM = fs-module-people), not the repo name. A core-line module is linked into the host (native), it ships no binary of its own.
-      name: people
-      cargo-package: fs-module-people
-      # No second binary exists (the sample data is the flag `--sample` of the one module program); a test variant would be listed here and never shipped.
-      macos: false
-      windows-targets: "x86_64"
+      kind: library
+      # The crate released: found by its exact name in the cargo metadata of the tag.
+      crates: fs-module-people
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

@@ -160,3 +160,29 @@ async fn describes_is_never_a_parameter_and_the_primary_slot_is_not_taken_by_a_g
         .unwrap_err();
     assert_eq!(refused.code(), "word-not-offered");
 }
+
+#[tokio::test]
+async fn a_grant_of_one_person_never_points_the_primary_record_at_the_record_of_another() {
+    let rig = rig().await;
+    let ada = me(1);
+    let ada_grant = ada.write().unwrap();
+    let hers = me_create(&rig.host, &rig.key, "Ada", &ada_grant, T0 + 1)
+        .await
+        .unwrap();
+    let bea = me(2);
+    let bea_grant = bea.write().unwrap();
+    let mine = me_create(&rig.host, &rig.key, "Bea", &bea_grant, T0 + 2)
+        .await
+        .unwrap();
+    // Bea's grant names Ada's record: refused, and Bea's primary record still points at her own
+    let refused = me_choose(&rig.host, &rig.key, hers.person, &bea_grant, T0 + 3)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.word(), "record-unseen");
+    let held = rig.host.list("Primary", &bea, None, 10).await.unwrap();
+    assert_eq!(held.records.len(), 1);
+    assert_eq!(
+        value(&held.records[0], "person"),
+        Some(mine.person.canonical())
+    );
+}

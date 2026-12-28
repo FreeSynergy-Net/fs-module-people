@@ -327,6 +327,25 @@ field = [
   { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "people.primary-person" },
 ]
 
+# The people side of an AI seat: ONLY what is no authority. The authority of an AI seat (who the seat is, its voucher, its words, the owner's
+# consent) has ONE home: the root-owned seat and consent files of the door; this kind never stores them and a reader never takes it as a grant.
+# The page shows the authority read-only through the door's read word (answered to the voucher only, never stored here). The record names the AI
+# actor's person record and the seat by its NAME; both are written only by the module's own human-only words, never by a generic create or
+# update. The transport, model and role of an AI actor are data of the AI desk module, not fields here.
+[[kinds]]
+kind = "ai-seat"
+object = "AiSeat"
+ai_access = "no"
+label = "people.ai-seat"
+names = "person"
+sets = [{ set = "records", version = 1 }]
+word_written = ["person", "seat"]
+field = [
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, unique = true, label = "people.ai-seat-person" },
+  { name = "seat", basic = "name", required = true, read_only = true, label = "people.ai-seat-seat" },
+  { name = "description", basic = "multilineText", label = "people.ai-seat-description" },
+]
+
 # The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the
 # mark; the actor id of `describes` does not leave (the neighbour read never carries the actor id). The group module's need for the account key is a card (CHECKLIST).
 [projections.names]

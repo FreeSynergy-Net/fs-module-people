@@ -12,10 +12,3 @@ pub async fn rig() -> Rig {
         .await
         .expect("the sheet registers")
 }
-
-pub fn value(row: &fs_core_object_host::RecordRow, name: &str) -> Option<String> {
-    row.values
-        .iter()
-        .find(|(n, _)| n == name)
-        .map(|(_, v)| v.clone())
-}

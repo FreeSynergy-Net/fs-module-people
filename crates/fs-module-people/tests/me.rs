@@ -2,12 +2,19 @@
 
 mod common;
 
-use common::{T0, rig, value};
+use common::{T0, rig};
 use fs_core_contract::Acting;
 use fs_core_object_host::Refusal;
 use fs_core_value::BasicValue as _;
 use fs_module_people::{MeFault, me_choose, me_create};
 use fs_object_kit::{call, me, person, run_call};
+
+fn value(row: &fs_core_object_host::RecordRow, name: &str) -> Option<String> {
+    row.values
+        .iter()
+        .find(|(n, _)| n == name)
+        .map(|(_, v)| v.clone())
+}
 
 #[tokio::test]
 async fn me_create_makes_a_record_that_describes_the_caller_and_is_the_primary_one() {

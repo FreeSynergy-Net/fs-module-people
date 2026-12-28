@@ -1,0 +1,134 @@
+//! Rows of the person directory contract: the checks of an account, the words of the faults, and a fake directory that proves the shape.
+
+use std::sync::Mutex;
+
+use fs_module_people::{
+    DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, PersonDirectory,
+};
+use fs_object::ObjectId;
+
+fn id(n: u8) -> ObjectId {
+    ObjectId::from_bytes([n, 2, 3, 4, 5, 6, 0x70, 8, 0x80, 1, 2, 3, 4, 5, 6, 7])
+        .expect("a version 7 id")
+}
+
+#[test]
+fn an_account_is_checked_when_it_is_made() {
+    let ok = DirectoryAccount::new(
+        id(1),
+        "Ada",
+        "urn:uuid:01927f00-0000-7000-8000-0000000000a1",
+        true,
+    )
+    .expect("an account");
+    assert_eq!((ok.name(), ok.enabled()), ("Ada", true));
+    let refused =
+        |name: &str, account: &str| DirectoryAccount::new(id(1), name, account, true).unwrap_err();
+    assert_eq!(refused("  ", "a1"), DirectoryFault::NotPossible("name"));
+    assert_eq!(
+        refused(&"n".repeat(MAX_NAME_BYTES + 1), "a1"),
+        DirectoryFault::NotPossible("name")
+    );
+    assert_eq!(refused("Ada", ""), DirectoryFault::NotPossible("account"));
+    assert_eq!(
+        refused("Ada", "a b"),
+        DirectoryFault::NotPossible("account")
+    );
+    assert_eq!(
+        refused("Ada", "a\u{0}b"),
+        DirectoryFault::NotPossible("account")
+    );
+    assert_eq!(
+        refused("Ada", &"a".repeat(MAX_ACCOUNT_BYTES + 1)),
+        DirectoryFault::NotPossible("account")
+    );
+}
+
+#[test]
+fn the_words_of_the_faults_are_stable() {
+    assert_eq!(DirectoryFault::Unreachable.word(), "directory-unreachable");
+    assert_eq!(DirectoryFault::Refused.word(), "directory-refused");
+    assert_eq!(
+        DirectoryFault::NotPossible("name").word(),
+        "directory-not-possible"
+    );
+    assert_eq!(
+        DirectoryFault::Unmapped(vec![id(1)]).word(),
+        "directory-unmapped"
+    );
+    assert_eq!(
+        DirectoryFault::Pending(id(1)).to_string(),
+        "directory-pending"
+    );
+}
+
+/// A directory in memory: binding an account to a person that has not confirmed answers Pending and binds nothing; remove disables.
+struct Fake {
+    held: Mutex<Vec<DirectoryAccount>>,
+    unconfirmed: ObjectId,
+}
+
+impl PersonDirectory for Fake {
+    fn directory_id(&self) -> String {
+        "fake".to_owned()
+    }
+
+    async fn read(&self, id: ObjectId) -> Result<Option<DirectoryAccount>, DirectoryFault> {
+        Ok(self
+            .held
+            .lock()
+            .unwrap()
+            .iter()
+            .find(|a| a.id() == id)
+            .cloned())
+    }
+
+    async fn list(&self) -> Result<Vec<DirectoryAccount>, DirectoryFault> {
+        Ok(self.held.lock().unwrap().clone())
+    }
+
+    async fn apply(&self, account: &DirectoryAccount) -> Result<(), DirectoryFault> {
+        if account.id() == self.unconfirmed {
+            return Err(DirectoryFault::Pending(account.id()));
+        }
+        let mut held = self.held.lock().unwrap();
+        held.retain(|a| a.id() != account.id());
+        held.push(account.clone());
+        Ok(())
+    }
+
+    async fn remove(&self, id: ObjectId) -> Result<(), DirectoryFault> {
+        let mut held = self.held.lock().unwrap();
+        if let Some(at) = held.iter().position(|a| a.id() == id) {
+            let a = held[at].clone();
+            held[at] = DirectoryAccount::new(a.id(), a.name(), a.account(), false)?;
+        }
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn a_directory_binds_pends_and_disables_without_unbinding() {
+    let fake = Fake {
+        held: Mutex::new(Vec::new()),
+        unconfirmed: id(2),
+    };
+    let ada = DirectoryAccount::new(id(1), "Ada", "acct-1", true).unwrap();
+    let bob = DirectoryAccount::new(id(2), "Bob", "acct-2", true).unwrap();
+    fake.apply(&ada).await.unwrap();
+    assert_eq!(
+        fake.apply(&bob).await.unwrap_err(),
+        DirectoryFault::Pending(id(2))
+    );
+    assert_eq!(
+        fake.read(id(2)).await.unwrap(),
+        None,
+        "nothing is bound until the person confirmed"
+    );
+    fake.apply(&ada).await.unwrap();
+    assert_eq!(fake.list().await.unwrap().len(), 1, "apply is idempotent");
+    fake.remove(id(1)).await.unwrap();
+    fake.remove(id(9)).await.unwrap();
+    let after = fake.read(id(1)).await.unwrap().expect("still bound");
+    assert!(!after.enabled(), "remove disables, it never unbinds");
+}

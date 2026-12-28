@@ -21,10 +21,10 @@ pub const MAX_NAME_BYTES: usize = 256;
 pub const MAX_ACCOUNT_BYTES: usize = 128;
 
 /// A character that never belongs in a display name: a control character (newline, NUL) or a bidirectional control (it can reorder
-/// what a reader sees).
+/// what a reader sees) or a line or paragraph separator (U+2028, U+2029: not controls, but they break a line).
 fn is_unsafe_char(c: char) -> bool {
     c.is_control()
-        || matches!(c, '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+        || matches!(c, '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{2028}' | '\u{2029}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
 }
 
 /// An account as a directory should hold it.

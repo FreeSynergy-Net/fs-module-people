@@ -36,6 +36,8 @@ fn an_account_is_checked_when_it_is_made() {
         "Ada\u{202E}Bob",
         "\u{2066}Ada",
         "Ada\u{200F}",
+        "Ada\u{2028}Bob",
+        "Ada\u{2029}",
     ] {
         assert_eq!(
             refused(bad, "a1"),

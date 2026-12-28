@@ -320,7 +320,7 @@ ai_access = "no"
 label = "people.primary"
 names = "person"
 one_per_owner = true
-sets = [{ set = "read", version = 1 }]
+sets = [{ set = "records.read", version = 1 }]
 word_written = ["person"]
 field = [
   { name = "person", basic = "reference", target = "Person", read_only = true, label = "people.primary-person" },

@@ -299,3 +299,42 @@ async fn person_delete_of_another_actors_published_record_is_refused_and_the_rec
     assert_eq!(refused.word(), "record-unseen");
     assert!(rig.host.get("Person", hers.person, &bea).await.is_ok());
 }
+
+#[tokio::test]
+async fn a_machine_seat_may_not_say_who_a_person_is() {
+    let rig = rig().await;
+    let machine = call(3, Acting::Machine, None, true);
+    let grant = machine.write().unwrap();
+    let refused = me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.word(), "actor-not-a-person");
+}
+
+#[tokio::test]
+async fn a_generic_update_cannot_change_the_person_a_primary_record_names() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    me_create(&rig.host, &rig.key, "Ada", &grant, T0 + 1)
+        .await
+        .unwrap();
+    let other = me_create(&rig.host, &rig.key, "Ada at work", &grant, T0 + 2)
+        .await
+        .unwrap();
+    let held = rig.host.list("Primary", &ada, None, 2).await.unwrap();
+    let primary = &held.records[0];
+    let refused = rig
+        .host
+        .update(
+            "Primary",
+            primary.id,
+            primary.revision,
+            &[("person".to_owned(), other.person.canonical())],
+            &grant,
+            T0 + 3,
+        )
+        .await
+        .unwrap_err();
+    assert!(matches!(refused, Refusal::ReadOnly(_)), "{refused:?}");
+}

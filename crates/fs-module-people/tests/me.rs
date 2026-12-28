@@ -3,9 +3,10 @@
 use std::path::Path;
 
 use fs_core_contract::Acting;
+use fs_core_object_host::Refusal;
 use fs_core_value::BasicValue as _;
 use fs_module_people::{MeFault, me_choose, me_create, person_delete};
-use fs_object_kit::{Rig, bot, me, person, run_call};
+use fs_object_kit::{Rig, call, me, person, run_call};
 
 const T0: i64 = 1_794_823_200_000;
 
@@ -130,7 +131,7 @@ async fn only_a_persons_own_hand_may_say_who_it_is() {
         .await
         .unwrap_err();
     assert_eq!(refused.word(), "actor-not-a-person", "a person-started run");
-    let ai = bot(3, 1);
+    let ai = call(3, Acting::Ai, None, true);
     let ai_grant = ai.write().unwrap();
     let refused = me_create(&rig.host, &rig.key, "Ada", &ai_grant, T0 + 2)
         .await
@@ -153,12 +154,24 @@ async fn describes_is_never_a_parameter_and_the_primary_slot_is_not_taken_by_a_g
         .await
         .unwrap_err();
     assert_eq!(refused.code(), "computed-column-given");
+    // the slot cannot be taken by a generic create: `person` is required, and read-only for every generic word
     let refused = rig
         .host
         .create("Primary", &[], &grant, T0 + 2)
         .await
         .unwrap_err();
-    assert_eq!(refused.code(), "word-not-offered");
+    assert!(matches!(refused, Refusal::MissingField(_)), "{refused:?}");
+    let refused = rig
+        .host
+        .create(
+            "Primary",
+            &[("person".to_owned(), "urn:uuid:other".to_owned())],
+            &grant,
+            T0 + 3,
+        )
+        .await
+        .unwrap_err();
+    assert!(matches!(refused, Refusal::ReadOnly(_)), "{refused:?}");
 }
 
 #[tokio::test]
@@ -251,18 +264,12 @@ async fn person_delete_needs_the_revision_the_person_saw_and_a_persons_own_hand(
         .await
         .unwrap_err();
     assert_eq!(stale.word(), "changed");
-    let ai = bot(3, 1);
+    let ai = call(3, Acting::Ai, None, true);
     let ai_grant = ai.write().unwrap();
     let refused = person_delete(&rig.host, &rig.key, other.person, 1, &ai_grant, T0 + 4)
         .await
         .unwrap_err();
-    assert!(
-        matches!(
-            refused.word().as_str(),
-            "actor-not-a-person" | "record-unseen"
-        ),
-        "{refused}"
-    );
+    assert_eq!(refused.word(), "actor-not-a-person");
 }
 
 async fn revision(rig: &Rig, call: &fs_core_door_client::Verified, id: fs_object::ObjectId) -> u64 {

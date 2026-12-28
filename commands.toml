@@ -311,8 +311,9 @@ hint = "person.hint.ai-role"
 order = 1
 
 # The primary record of a person: ONE per owner (the host keeps the slot, a trashed record keeps it until purge). It points at the person
-# record that describes the actor; set only by me.create and person.me.choose (module_write_*), read by its owner. The read set offers
-# get and list only: no generic create can take the slot.
+# record that describes the actor; set only by me.create and person.me.choose (module_write_*), read by its owner. The module's own create
+# needs the `records` set; `person` is required AND read-only, so a generic create can neither leave it out nor give it: no generic create
+# can take the slot.
 [[kinds]]
 kind = "primary"
 object = "Primary"
@@ -320,10 +321,10 @@ ai_access = "no"
 label = "people.primary"
 names = "person"
 one_per_owner = true
-sets = [{ set = "records.read", version = 1 }]
+sets = [{ set = "records", version = 1 }]
 word_written = ["person"]
 field = [
-  { name = "person", basic = "reference", target = "Person", read_only = true, label = "people.primary-person" },
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "people.primary-person" },
 ]
 
 # The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the

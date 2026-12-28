@@ -1,11 +1,50 @@
-# Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-person-service/data/commands.json is the embedded copy.
-# `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create`, `person.me.choose` and `person.delete` (they cannot be taken back or change who the person is); for all commands PersonRules refuse every non-person.
-module = "person"
-contract = "person"
-contract_version = "0.0.5"
+format = "fsp/1"
+role = "module"
+# The sheet of the people module (the contact records of persons and AI actors on the core object host). ONE kind `person`; the anchor is the
+# ACTOR (the account the door stamps): the read-only `describes` reference names it, written only by me.create, person.me.choose and the
+# accounts connection through the door (design rows of 28.12.: ideas/CUT-people-module-move-2026-12-28.md). Generic create, update, restore
+# and purge are the host's; the natives below are the module's own words. Slice A: the sheet; the natives' handlers follow (slice B).
+module = "people"
+contract = "people"
+contract_version = "0.1.0"
 scope = "own-contract"
-form_source_level = 1
+form_source_level = 2
+provides = ["people"]
+host = ">= 0.9"
 rights = "owner-only"
+requires = []
+
+# One contact record: a person, an AI actor or a plain contact. It describes at most one actor (read-only `describes`); several records may
+# describe one actor, the actor's primary one is a host-kept pointer (person.me.choose). Seen by its owner; the neighbour modules read the
+# published records through the `names` projection only. No generic delete: the trash is entered only through the native `person.delete`
+# (human-only, the revision the person saw, never the primary record). `purge` stays generic and human-only.
+[[kinds]]
+kind = "person"
+object = "Person"
+ai_access = "no"
+label = "people.person"
+names = "name"
+sees = [{ published = true }]
+sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
+absent = [
+  { function = "delete", reason = "people.absent.delete" },
+]
+words = [
+  { word = "purge", human_only = true, expect = "required", ask = "people.ask.delete" },
+]
+field = [
+  { name = "name", basic = "text", required = true, label = "people.name" },
+  { name = "emails", basic = "text", multiple = true, max = 32, label = "people.email" },
+  { name = "phones", basic = "text", multiple = true, max = 32, label = "people.phone" },
+  { name = "organizations", basic = "text", multiple = true, max = 16, label = "people.organization" },
+  { name = "titles", basic = "text", multiple = true, max = 16, label = "people.title" },
+  { name = "addresses", basic = "text", multiple = true, max = 16, label = "people.address" },
+  { name = "notes", basic = "multilineText", label = "people.notes" },
+  { name = "published", basic = "flag", read_only = true, label = "people.published" },
+  { name = "describes", basic = "reference", target = "Actor", read_only = true, label = "people.describes" },
+  { name = "actorKind", basic = "text", read_only = true, label = "people.actor-kind" },
+  { name = "actorKindReason", basic = "text", read_only = true, label = "people.actor-kind-reason" },
+]
 
 [[commands]]
 capability = "me.create"
@@ -27,158 +66,8 @@ hint = "person.hint.name"
 order = 1
 
 [[commands]]
-capability = "person.profile.create"
-object = "Profile"
-activity = "Create"
-call = "FormSource.invoke"
-label = "person.cmd.profile-create"
-access = "write"
-help = { text = "person.help.profile-create", topic = "person-profile-create" }
-
-[[commands.params]]
-path = "name"
-type = "text"
-required = true
-group = "person.group.contact"
-label = "person.name"
-hint = "person.hint.name"
-order = 1
-
-[[commands.params]]
-path = "email"
-type = "text"
-field = "emails"
-group = "person.group.contact"
-label = "person.param.email"
-hint = "person.hint.email"
-order = 2
-
-[[commands.params]]
-path = "phone"
-type = "text"
-field = "phones"
-group = "person.group.contact"
-label = "person.param.phone"
-hint = "person.hint.phone"
-order = 3
-
-[[commands.params]]
-path = "organization"
-type = "text"
-field = "organizations"
-group = "person.group.work"
-label = "person.param.organization"
-hint = "person.hint.organization"
-order = 4
-
-[[commands.params]]
-path = "title"
-type = "text"
-field = "titles"
-group = "person.group.work"
-label = "person.param.title"
-hint = "person.hint.title"
-order = 5
-
-[[commands.params]]
-path = "address"
-type = "text"
-field = "addresses"
-group = "person.group.address"
-label = "person.param.address"
-hint = "person.hint.address"
-order = 6
-
-[[commands.params]]
-path = "notes"
-type = "multiline"
-group = "person.group.notes"
-label = "person.param.notes"
-hint = "person.hint.notes"
-order = 7
-
-# DEPRECATED (0.7.3): kept only so an old caller gets the reason, it takes no value; the catalog format has no deprecation field, the hint says it. Use person.me.choose.
-[[commands.params]]
-path = "describes"
-type = "text"
-label = "person.describes"
-hint = "person.hint.describes"
-order = 8
-
-[[commands]]
-capability = "person.update"
-object = "Profile"
-activity = "Update"
-call = "FormSource.invoke"
-label = "person.cmd.update"
-access = "write"
-expect = "required"
-help = { text = "person.help.update", topic = "person-update" }
-
-[[commands.params]]
-path = "name"
-type = "text"
-group = "person.group.contact"
-label = "person.name"
-hint = "person.hint.update-name"
-order = 1
-
-[[commands.params]]
-path = "email"
-type = "text"
-field = "emails"
-group = "person.group.contact"
-label = "person.param.email"
-hint = "person.hint.update-email"
-order = 2
-
-[[commands.params]]
-path = "phone"
-type = "text"
-field = "phones"
-group = "person.group.contact"
-label = "person.param.phone"
-hint = "person.hint.update-phone"
-order = 3
-
-[[commands.params]]
-path = "organization"
-type = "text"
-field = "organizations"
-group = "person.group.work"
-label = "person.param.organization"
-hint = "person.hint.update-organization"
-order = 4
-
-[[commands.params]]
-path = "title"
-type = "text"
-field = "titles"
-group = "person.group.work"
-label = "person.param.title"
-hint = "person.hint.update-title"
-order = 5
-
-[[commands.params]]
-path = "address"
-type = "text"
-field = "addresses"
-group = "person.group.address"
-label = "person.param.address"
-hint = "person.hint.update-address"
-order = 6
-
-[[commands.params]]
-path = "notes"
-type = "multiline"
-group = "person.group.notes"
-label = "person.param.notes"
-hint = "person.hint.update-notes"
-order = 7
-
-[[commands]]
 capability = "person.me.choose"
-object = "Profile"
+object = "Person"
 activity = "Update"
 human_only = true
 call = "FormSource.invoke"
@@ -196,7 +85,7 @@ order = 1
 
 [[commands]]
 capability = "person.delete"
-object = "Profile"
+object = "Person"
 activity = "Delete"
 human_only = true
 call = "FormSource.invoke"
@@ -206,11 +95,9 @@ expect = "required"
 question = "person.ask.delete"
 help = { text = "person.help.delete", topic = "person-delete" }
 
-
-# Who says what an actor is: a first mark, or core.human -> core.ai, on ANOTHER record (the chosen profile is the actor); the own record is never marked by a command.
 [[commands]]
 capability = "actor.kind.change"
-object = "Profile"
+object = "Person"
 activity = "Update"
 human_only = true
 call = "FormSource.invoke"
@@ -233,7 +120,6 @@ label = "person.param.kind-reason"
 hint = "person.hint.kind-reason"
 order = 2
 
-# A read that is a command of the module (a handler, not a read word): what the module says about a person, for a neighbour that decides on it.
 [[commands]]
 capability = "person.facts"
 object = "Person"
@@ -245,7 +131,7 @@ seat_only = true
 help = { text = "person.help.facts", topic = "person-facts" }
 params = []
 
-# The narrow names read for a neighbour module (the group module): a display name and, for get, the agent mark; nothing else of a person leaves. For the owner, the seat of a module the door data lists (`seat.group`) and a run whose permit profile lists the key (the rights exception is per key, in `PersonRules`).
+# The narrow names read for neighbour modules (the group module): the display name and the mark.
 [[commands]]
 capability = "people.names.get"
 object = "Person"
@@ -294,160 +180,6 @@ order = 3
 label = "person.param.names-cursor"
 hint = "person.hint.names-cursor"
 
-# The reads of the persons; the door answers them, no handler of the module (function set `records.read`).
-[[commands]]
-capability = "people.get"
-object = "Person"
-activity = "View"
-reads = "get"
-access = "read"
-label = "person.cmd.people-get"
-help = { text = "person.help.people-get", topic = "person-people-get" }
-params = []
-
-[[commands]]
-capability = "people.list"
-object = "Person"
-activity = "View"
-reads = "list"
-access = "read"
-label = "person.cmd.people-list"
-help = { text = "person.help.people-list", topic = "person-people-list" }
-
-[[commands.params]]
-path = "limit"
-type = "number"
-min = 1
-order = 1
-label = "person.param.limit"
-hint = "person.hint.limit"
-
-[[commands]]
-capability = "people.search"
-object = "Person"
-activity = "View"
-reads = "search"
-access = "read"
-label = "person.cmd.people-search"
-help = { text = "person.help.people-search", topic = "person-people-search" }
-
-[[commands.params]]
-path = "text"
-type = "text"
-required = true
-order = 1
-label = "person.param.search-text"
-hint = "person.hint.search-text"
-
-[[commands.params]]
-path = "limit"
-type = "number"
-min = 1
-order = 2
-label = "person.param.limit"
-hint = "person.hint.limit"
-
-# A reference with the target `Person` is shown by the field `name` of this kind's records (RN-6).
-[[kinds]]
-kind = "people"
-object = "Person"
-# the neighbour (the door-made read seat) reads the published persons whole; an AI reads none of them until the AI section of S4 says so
-ai_access = "no"
-sees = [{ published = true }]
-sets = [{ set = "records.read", version = 1 }]
-
-# what the anchor says it is (core.human): written only by me.create; the names projection of the host reads it
-[[kinds.field]]
-name = "actorKind"
-basic = "text"
-read_only = true
-label = "person.actor-kind"
-
-# 1f (object layer, step 1): the contact profile as a hosted kind. Flat fields in the store (advisors 21.12., G1 = A); JSContact is import/export only.
-# The host serves create / update / restore / purge from this sheet; the natives (me.create, person.me.choose, person.delete ...) are the module's own. No old_keys: the old command keys end in the breaking release (CUT-person-hybrid).
-[[kinds]]
-kind = "profile"
-object = "ContactProfile"
-extends = ["Profile"]
-# a profile carries private records: no `published`, and an AI never reads it without the AI section of S4
-ai_access = "no"
-label = "person.profile"
-names = "name"
-sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
-# The generic `delete` (it moves a record to the trash) does not exist for this kind: the me profile must never be trashed, so the trash is
-# entered only through the native `person.delete` (human-only, the revision the person saw, me refused). `purge` stays generic: only a
-# TRASHED profile can be purged, and the person's own act needs the revision the person saw (tighten-only; joint answer of the advisors, 22.12.).
-absent = [
-  { function = "delete", reason = "person.absent.delete" },
-]
-words = [
-  { word = "purge", human_only = true, expect = "required", ask = "person.ask.delete" },
-]
-
-[[kinds.field]]
-name = "name"
-basic = "text"
-required = true
-label = "person.name"
-
-[[kinds.field]]
-name = "emails"
-basic = "text"
-multiple = true
-label = "person.param.email"
-
-[[kinds.field]]
-name = "phones"
-basic = "text"
-multiple = true
-label = "person.param.phone"
-
-[[kinds.field]]
-name = "organizations"
-basic = "text"
-multiple = true
-label = "person.param.organization"
-
-[[kinds.field]]
-name = "titles"
-basic = "text"
-multiple = true
-label = "person.param.title"
-
-# an address is an owned Address kind later (advisors 21.12.); until that kind exists it is one text per item
-[[kinds.field]]
-name = "addresses"
-basic = "text"
-multiple = true
-label = "person.param.address"
-
-[[kinds.field]]
-name = "notes"
-basic = "multilineText"
-label = "person.param.notes"
-
-# whom the profile describes: written only by me.create and person.me.choose, never by update (advisors 21.12.: else the anchor rule could be dodged by re-pointing it)
-[[kinds.field]]
-name = "describes"
-basic = "reference"
-target = "Person"
-read_only = true
-label = "person.describes"
-
-# what the record says it is (core.human or core.ai) and why: written only by me.create and actor.kind.change, never by create or update
-[[kinds.field]]
-name = "actorKind"
-basic = "text"
-read_only = true
-label = "person.actor-kind"
-
-[[kinds.field]]
-name = "actorKindReason"
-basic = "text"
-read_only = true
-label = "person.actor-kind-reason"
-
-# AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.create"
 object = "Person"
@@ -501,7 +233,6 @@ label = "person.param.ai-role"
 hint = "person.hint.ai-role"
 order = 5
 
-# AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.rename"
 object = "Person"
@@ -520,7 +251,6 @@ label = "person.param.ai-name"
 hint = "person.hint.ai-name"
 order = 1
 
-# AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.set-transport"
 object = "Person"
@@ -540,7 +270,6 @@ label = "person.param.ai-transport"
 hint = "person.hint.ai-transport"
 order = 1
 
-# AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.set-model"
 object = "Person"
@@ -560,7 +289,6 @@ label = "person.param.ai-model"
 hint = "person.hint.ai-model"
 order = 1
 
-# AI section of a person-kind actor (crate fs-person-ai): the commands are the HOLDER's alone (human_only in the door); an AI seat never creates an instance and an instance never changes its own settings.
 [[commands]]
 capability = "person.ai.set-role"
 object = "Person"
@@ -580,11 +308,10 @@ label = "person.param.ai-role"
 hint = "person.hint.ai-role"
 order = 1
 
-# The narrow reading other modules get over the host (the natives `people.names.get` and `people.names.find`): the display name, the account
-# the profile describes and the mark. Nothing else of a profile leaves through it.
+# The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the
+# mark; the actor id of `describes` does not leave (M4, row 12313). The group module's need for the account key is a card (CHECKLIST).
 [projections.names]
 words = ["people.names.get", "people.names.find", "person.facts"]
 kinds = [
-  { kind = "profile", fields = ["name", "describes", "actorKind"] },
-  { kind = "people", fields = ["actorKind"] },
+  { kind = "person", fields = ["name", "actorKind"] },
 ]

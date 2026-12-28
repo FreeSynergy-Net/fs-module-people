@@ -272,3 +272,11 @@ What is left to complete THIS repo (see the rules of the central checklist; an i
 - [ ] 24.12. BEFORE V1: the vault's passphrase way as a second `KeyProvider` adapter for the person file (the keyring alone does not stop a same-user program). No passphrase typed by the person service itself.
 
 - [ ] 24.12. README.md, German half (line 36 "Aktuelle Version: 0.6.3 ..."): stale like the English half was (0.6.3, fs-rpc 0.6); renew it by the translation workflow from the English line, not by hand.
+
+## People move (slice A, 28.12.; design rows A1 12311, A2 12313)
+- [ ] The group module's names port needs the account key of a person; the `names` projection carries only `name` and `actorKind` (M4: `describes` never leaves to a neighbour). Decide with A2 how the group module keys a person to its account without the actor id in a published read.
+- [ ] Slice B: the natives `me.create` (writes the caller's door-stamped actor id, never a parameter), `person.me.choose` (host-kept primary pointer, one per actor, set only by that actor, cleared by trash or purge, never falls to another record), `person.delete` (refuses the pointed record), `actor.kind.change` (human only, never by the actor whose kind changes, reason logged); all four refuse an AI seat, a bot and an AI-started run; one row per must with the kit rig.
+- [ ] `describes`: once set it never changes; unbinding is a human-only native of the described actor; binding an account to an existing person needs that person's confirmation (a workflow); the field is visible only to the owner and the described actor.
+- [ ] Owned parts instead of the multiple text fields (emails, phones, addresses), typed by the value kinds `fs-object-email-address` and `fs-object-phone-number`; addresses stay text until the address kind exists.
+- [ ] The AI section (`person.ai.*`): kind `ai-settings` with owned parts if the host's parts carry the AI floors, else natives; the data of fs-person-ai (models, roles, transports, seed) moves to the AI desk module.
+- [ ] Slice E: delete `crates/fs-person`, `crates/fs-person-ai`, `crates/fs-person-service`, rename the repo to `fs-module-people`, first version 0.10.0 (above the tag v0.9.1); a 0.8 store is set aside whole, not read.

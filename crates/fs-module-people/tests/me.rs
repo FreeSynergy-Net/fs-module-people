@@ -74,7 +74,7 @@ async fn me_choose_rewrites_the_one_primary_record_and_never_makes_a_second() {
     let second = me_create(&rig.host, &rig.key, "Ada at work", &grant, T0 + 2)
         .await
         .unwrap();
-    me_choose(&rig.host, &rig.key, second.person, &ada, &grant, T0 + 3)
+    me_choose(&rig.host, &rig.key, second.person, &grant, T0 + 3)
         .await
         .expect("me.choose");
     let held = rig.host.list("Primary", &ada, None, 10).await.unwrap();
@@ -105,7 +105,7 @@ async fn me_choose_refuses_a_record_that_does_not_describe_the_caller() {
         )
         .await
         .unwrap();
-    let refused = me_choose(&rig.host, &rig.key, contact.id, &ada, &grant, T0 + 3)
+    let refused = me_choose(&rig.host, &rig.key, contact.id, &grant, T0 + 3)
         .await
         .unwrap_err();
     assert_eq!(refused, MeFault::NotDescribingYou);
@@ -115,7 +115,7 @@ async fn me_choose_refuses_a_record_that_does_not_describe_the_caller() {
     let hers = me_create(&rig.host, &rig.key, "Bea", &bea_grant, T0 + 4)
         .await
         .unwrap();
-    let refused = me_choose(&rig.host, &rig.key, hers.person, &ada, &grant, T0 + 5)
+    let refused = me_choose(&rig.host, &rig.key, hers.person, &grant, T0 + 5)
         .await
         .unwrap_err();
     assert_eq!(refused.word(), "record-unseen");

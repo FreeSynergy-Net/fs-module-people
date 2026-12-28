@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use fs_core_door_client::{Verified, WriteGrant};
+use fs_core_door_client::WriteGrant;
 use fs_core_object_host::{ModuleKey, ObjectHost, Refusal};
 use fs_core_value::BasicValue as _;
 use fs_object::ObjectId;
@@ -59,7 +59,9 @@ pub struct MeCreated {
 }
 
 /// `me.create`: makes a person record that describes the caller's actor (the host fills `describes` from the stamp) and published, and
-/// makes it the primary record when the actor has none yet.
+/// makes it the primary record when the actor has none yet. Two units, in this order: the record first, then the pointer; a failure between
+/// them leaves a person record that describes the actor and is not primary, which `person.me.choose` repairs (never a primary record that
+/// points at nothing).
 ///
 /// # Errors
 /// [`MeFault::Host`]: `actor-not-a-person` for a run, an AI, a bot, a machine or a delegated call, `module-key-wrong`, and the refusals of
@@ -102,10 +104,11 @@ pub async fn me_choose(
     host: &ObjectHost,
     key: &ModuleKey,
     person: ObjectId,
-    call: &Verified,
     grant: &WriteGrant<'_>,
     now: i64,
 ) -> Result<(), MeFault> {
+    // ONE call: the checks and the writes use the call of the grant, so a grant of one person never writes for another's record
+    let call = grant.call();
     let row = host.get(PERSON, person, call).await?;
     let mine = call.stamp().caller().canonical();
     let describes = row

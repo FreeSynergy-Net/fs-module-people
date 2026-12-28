@@ -10,9 +10,9 @@ fail-fast = true
 retries = 0
 slow-timeout = { period = "30s", terminate-after = 4 }
 
-# Security (Eigentümer/Akteur nicht fälschbar: me p5, p6, p7, p9; CLAUDE.md §4 harte Grenze 2). Additiv: quick bleibt unverändert und enthält diese Tests weiter.
+# Security: every row of the people module (the owner and the actor cannot be forged: describes, the primary record, the human-only words). Additive: quick keeps these tests too.
 [profile.security]
-default-filter = "binary_id(/^fs-person(-service)?::me$/) & test(/^p[5679]_/)"
+default-filter = "binary_id(/^fs-module-people(::|$)/)"
 fail-fast = false
 retries = 0
 slow-timeout = { period = "60s", terminate-after = 5 }

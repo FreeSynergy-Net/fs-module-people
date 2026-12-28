@@ -10,11 +10,8 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f3a050fdaa5540f0619706bc9685d732dd20a3bf
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d31aa75d8cef5cf8a90b232835ea85e70825ac09
     with:
       kind: library
       # The crate released: found by its exact name in the cargo metadata of the tag.
       crates: fs-module-people
-    secrets:
-      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

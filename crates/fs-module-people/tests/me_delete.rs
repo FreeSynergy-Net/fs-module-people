@@ -3,7 +3,7 @@
 mod common;
 
 use common::{T0, rig};
-use fs_core_contract::Acting;
+use fs_connection_local_contract::Acting;
 use fs_module_people::{MeFault, me_create, person_delete};
 use fs_core_objects_kit::{Rig, call, me};
 
@@ -79,7 +79,7 @@ async fn person_delete_needs_the_revision_the_person_saw_and_a_persons_own_hand(
     assert_eq!(refused.word(), "actor-not-a-person");
 }
 
-async fn revision(rig: &Rig, call: &fs_core_door_client::Verified, id: fs_core_objects::ObjectId) -> u64 {
+async fn revision(rig: &Rig, call: &fs_door_client::Verified, id: fs_core_objects::ObjectId) -> u64 {
     rig.host.get("Person", id, call).await.unwrap().revision
 }
 

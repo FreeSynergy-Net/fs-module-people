@@ -3,7 +3,7 @@
 mod common;
 
 use common::{T0, rig};
-use fs_core_contract::Acting;
+use fs_connection_local_contract::Acting;
 use fs_core_objects_host::Refusal;
 use fs_core_value::BasicValue as _;
 use fs_module_people::{MeFault, me_choose, me_create};

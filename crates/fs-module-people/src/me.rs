@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use fs_core_door_client::WriteGrant;
+use fs_door_client::WriteGrant;
 use fs_core_objects_host::{ModuleKey, ObjectHost, Refusal};
 use fs_core_value::BasicValue as _;
 use fs_core_objects::ObjectId;

@@ -1,0 +1,14 @@
+# DRAFT: flow `people.forgetting-sweep`: purge the records of a person that stayed in the trash longer than the setting people.forgetting.trash-days.
+# Written with the help of Claude (Anthropic). AI-written draft; the notation reader and the word below do not exist yet, so the reader may refuse it. Shape copied from the draft flows/not-built-close.toml of fs-workflow-general (C9).
+# Rules: no actor, no permit, no gate, no condition, no loop, no start syntax; the step runs as the run actor `workflow-run`. Version 0.0.0 is a PLACEHOLDER, not a real pin.
+# Start: a trigger starts one run on a schedule; the trigger format is not defined yet (card in CHECKLIST.md). The module has no timer.
+# Inputs, from the input of the run: the trigger starts one run for ONE owner and passes that owner and that owner's days (the value of the setting people.forgetting.trash-days stored for that owner). The period is each person's own setting: never one days value for all owners. The word refuses days below the owner's period.
+[workflow]
+name = "people.forgetting-sweep"
+profile = "data"
+
+# Step 1. DRAFT: word not built. Card: host word records.purge-expired {kind, older-than-days} (C2; workflow-run only; floor 1, ceiling 365 checked by the host; only records a person trashed; per owner, days from that owner's stored setting, refused when below that owner's period; same tombstone and log as a hand purge; bounded per call).
+[[step]]
+id = "purge-person"
+call = "records.purge-expired:0.0.0@host"
+with = { kind = "person", owner = { ref = "input.owner" }, older-than-days = { ref = "input.days" } }

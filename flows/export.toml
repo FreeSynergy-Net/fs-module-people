@@ -1,0 +1,21 @@
+# DRAFT: flow `people.export`: hand the person back all of their own person data, as one answer that is never stored.
+# Written with the help of Claude (Anthropic). AI-written draft; the notation reader, the words below and the JSContact encode step do not exist yet. Shape copied from the draft flows/not-built-close.toml of fs-workflow-general (C9).
+# Rules: no actor, no permit, no gate, no condition, no loop, no start syntax. Human only, bounded in size and count, the answer is handed back and never stored: these belong to the called words (cards), not to this file.
+# Start: started by the person (a command of the module); the trigger format is not defined yet (card in CHECKLIST.md).
+# Inputs, from the input of the run: none. The steps run on the person's OWN door stamp (card for C9); the encode word refuses a run or AI-seat origin (design row 13171: never a run).
+[workflow]
+name = "people.export"
+profile = "data"
+
+# Step 1. DRAFT: host word records.list {kind, call, after, limit}; for owner-only kinds it returns only the caller's own records. SHARED kinds need list_owned (card of C2).
+[[step]]
+id = "list-person"
+call = "records.list:0.0.0@host"
+with = { kind = "person", limit = 500 }
+# The limit never cuts silently: when more records exist the list answers "incomplete" (or refuses) and the flow ends with that answer; a row proves it (card).
+
+# Step 2. DRAFT: word of the format package fs-format-jscontact (export side) that encodes the records as JSContact; the primary mark goes as the extension net.freesynergy:me. Card: the word and its human-only bit.
+[[step]]
+id = "encode"
+call = "export.encode:0.0.0@fs-format-jscontact"
+with = { records = { ref = "list-person.records" } }

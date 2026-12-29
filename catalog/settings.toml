@@ -1,6 +1,6 @@
 version = "0.1"
 
-# Days a trashed record of a person may stay in the trash before the scheduled sweep purges it (design row 13171).
+# Days a trashed record of a person may stay in the trash before the scheduled sweep purges it.
 # Human only. The floor and the ceiling are checked again by the host word `records.purge-expired`.
 # The confirmation when it is set is a card (the settings declaration has no confirm field yet).
 [[setting]]

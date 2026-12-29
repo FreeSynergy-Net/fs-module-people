@@ -2,7 +2,7 @@
 # Written with the help of Claude (Anthropic). AI-written draft; the notation reader, the words below and the JSContact encode step do not exist yet. Shape copied from the draft flows/not-built-close.toml of fs-workflow-general (C9).
 # Rules: no actor, no permit, no gate, no condition, no loop, no start syntax. Human only, bounded in size and count, the answer is handed back and never stored: these belong to the called words (cards), not to this file.
 # Start: started by the person (a command of the module); the trigger format is not defined yet (card in CHECKLIST.md).
-# Inputs, from the input of the run: none. The steps run on the person's OWN door stamp (card for C9); the encode word refuses a run or AI-seat origin (design row 13171: never a run).
+# Inputs, from the input of the run: none. The steps run on the person's OWN door stamp (card for C9); the encode word refuses a run or AI-seat origin (the export is never started by a run).
 [workflow]
 name = "people.export"
 profile = "data"

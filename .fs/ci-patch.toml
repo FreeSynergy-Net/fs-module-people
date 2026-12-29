@@ -1,7 +1,4 @@
 # CI patch by sha (tool step for a branch; NEVER on a landing head).
-[registries.freesynergy]
-index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
-
 [patch.freesynergy]
 
 # The renamed neighbours by git rev (C1 table 29.12.; each waits for the tag named after it).

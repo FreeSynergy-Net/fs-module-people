@@ -166,3 +166,6 @@ people.ask.delete = Kontakt „{$name}“ wirklich löschen?
 people.absent.delete = Ein Personendatensatz kommt nur durch den eigenen Befehl person.delete in den Papierkorb
 people.ai-seat-seat = Platzname (der Tür)
 people.ai-seat-description = Beschreibung
+people.forgetting = Vergessen
+people.forgetting.trash-days = Tage im Papierkorb bis zum endgültigen Löschen
+people.forgetting.trash-days.about = Wie lange ein gelöschter Datensatz einer Person im Papierkorb bleibt, bevor er endgültig gelöscht wird. Zwischen 1 und 365 Tagen.

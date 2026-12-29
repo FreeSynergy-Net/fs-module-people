@@ -166,3 +166,6 @@ people.ask.delete = Delete the contact “{$name}”?
 people.absent.delete = A person record goes to the trash only through the person's own command person.delete
 people.ai-seat-seat = Seat name (the door's)
 people.ai-seat-description = Description
+people.forgetting = Forgetting
+people.forgetting.trash-days = Days in the trash before purging
+people.forgetting.trash-days.about = How long a deleted record of a person stays in the trash before it is purged for good. Between 1 and 365 days.

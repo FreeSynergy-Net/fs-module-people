@@ -341,7 +341,7 @@ names = "person"
 sets = [{ set = "records", version = 1 }]
 word_written = ["person", "seat"]
 field = [
-  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, unique = true, label = "people.ai-seat-person" },
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "people.ai-seat-person" },
   { name = "seat", basic = "name", required = true, read_only = true, label = "people.ai-seat-seat" },
   { name = "description", basic = "multilineText", label = "people.ai-seat-description" },
 ]

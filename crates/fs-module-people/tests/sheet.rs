@@ -103,11 +103,21 @@ async fn a_generic_create_cannot_name_the_seat_or_the_person_of_an_ai_seat() {
     let rig = Rig::open(&folder(), 1_000_000, T0).await.expect("rig");
     let owner = me(1);
     let grant = owner.write().unwrap();
-    // `person` and `seat` are read only and written only by the module's own words: a generic create that gives them is refused.
+    let made = rig
+        .host
+        .create("Person", &name("Ada"), &grant, T0 + 1)
+        .await
+        .expect("a person record");
+    // `person` and `seat` are read only and written only by the module's own words: a generic create that gives them is refused for that reason
+    // (the required person is given, so the refusal is not a missing field).
     let given = vec![
+        ("person".to_owned(), made.id.to_string()),
         ("seat".to_owned(), "ada-helper".to_owned()),
-        ("description".to_owned(), "a helper".to_owned()),
     ];
-    let refused = rig.host.create("AiSeat", &given, &grant, T0 + 1).await;
-    assert!(refused.is_err(), "a generic create of an AI seat must be refused");
+    let refused = rig
+        .host
+        .create("AiSeat", &given, &grant, T0 + 2)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code(), "field-read-only");
 }

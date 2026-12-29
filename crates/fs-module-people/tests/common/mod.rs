@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use fs_object_kit::Rig;
+use fs_core_objects_kit::Rig;
 
 pub const T0: i64 = 1_794_823_200_000;
 

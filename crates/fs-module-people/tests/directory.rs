@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use fs_module_people::{
     DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, PersonDirectory,
 };
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 fn id(n: u8) -> ObjectId {
     ObjectId::from_bytes([n, 2, 3, 4, 5, 6, 0x70, 8, 0x80, 1, 2, 3, 4, 5, 6, 7])

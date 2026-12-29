@@ -7,9 +7,9 @@
 use std::fmt;
 
 use fs_core_door_client::WriteGrant;
-use fs_core_object_host::{ModuleKey, ObjectHost, Refusal};
+use fs_core_objects_host::{ModuleKey, ObjectHost, Refusal};
 use fs_core_value::BasicValue as _;
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 const PERSON: &str = "Person";
 const PRIMARY: &str = "Primary";

@@ -13,7 +13,7 @@
 use std::fmt;
 use std::future::Future;
 
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 /// The longest display name of an account, in bytes.
 pub const MAX_NAME_BYTES: usize = 256;

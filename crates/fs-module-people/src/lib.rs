@@ -18,6 +18,6 @@ pub use kind_change::{
 };
 pub use me::{MeCreated, MeFault, me_choose, me_create, person_delete, person_publish};
 pub use names::{
-    Agent, Facts, MAX_NAMES_PAGE, MAX_NAMES_SCANNED, NameRow, NamesFault, NamesPage, names_find,
-    names_get, person_facts,
+    ACTOR_KIND, Agent, Facts, MAX_NAMES_PAGE, MAX_NAMES_SCANNED, NameRow, NamesFault, NamesPage,
+    names_find, names_get, person_facts,
 };

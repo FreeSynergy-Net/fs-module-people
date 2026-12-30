@@ -134,7 +134,7 @@ async fn contact_with_kind(
     at: i64,
 ) -> fs_core_objects::ObjectId {
     let ada = me(1);
-    let mut values = vec![("actor-kind".to_owned(), kind.to_owned())];
+    let mut values = vec![(fs_module_people::ACTOR_KIND.to_owned(), kind.to_owned())];
     values.push(("name".to_owned(), name.to_owned()));
     rig.host
         .module_write_create("Person", &rig.key, &values, &ada.write().unwrap(), at)
@@ -152,4 +152,35 @@ async fn person_facts_says_yes_for_kind_ai_and_no_for_kind_person() {
     let mark = |id| fs_module_people::person_facts(&rig.host, &ada, id);
     assert_eq!(mark(bot).await.agent, Agent::Yes);
     assert_eq!(mark(human).await.agent, Agent::No);
+}
+
+/// The one spelling: the sheet writes the field `actorKind` and the names projection lets exactly that field out; the format turns the
+/// camel name into the kebab form once, and that form is the one constant of the code (and the column of `word_written`).
+#[test]
+fn the_names_projection_carries_the_kind_under_the_one_spelling() {
+    let sheet = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"),
+    )
+    .expect("the sheet");
+    let kebab: String = "actorKind"
+        .chars()
+        .flat_map(|c| {
+            if c.is_ascii_uppercase() {
+                vec!['-', c.to_ascii_lowercase()]
+            } else {
+                vec![c]
+            }
+        })
+        .collect();
+    assert_eq!(kebab, fs_module_people::ACTOR_KIND);
+    let projection = sheet
+        .split("[projections.names]")
+        .nth(1)
+        .expect("the names projection");
+    assert!(projection.contains("fields = [\"name\", \"actorKind\"]"));
+    assert!(sheet.contains("{ name = \"actorKind\","));
+    assert!(
+        sheet.contains(&format!("\"{}\"", fs_module_people::ACTOR_KIND)),
+        "word_written names the kebab form"
+    );
 }

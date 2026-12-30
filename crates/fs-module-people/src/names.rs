@@ -104,6 +104,10 @@ impl From<Refusal> for NamesFault {
     }
 }
 
+/// The stored column of the actor kind, in the form the host shows (kebab). The sheet writes the field in camel case (`actorKind`) and
+/// the format turns it into this form once; this is the one place the code names it.
+pub const ACTOR_KIND: &str = "actor-kind";
+
 fn value<'a>(row: &'a fs_core_objects_host::RecordRow, name: &str) -> Option<&'a str> {
     row.values
         .iter()
@@ -119,7 +123,7 @@ fn row_of(record: &fs_core_objects_host::RecordRow) -> Option<NameRow> {
     Some(NameRow {
         person: record.id,
         name: name.to_owned(),
-        agent: Agent::of_kind(value(record, "actor-kind").unwrap_or_default()),
+        agent: Agent::of_kind(value(record, ACTOR_KIND).unwrap_or_default()),
     })
 }
 
@@ -211,7 +215,7 @@ pub struct Facts {
 pub async fn person_facts(host: &ObjectHost, call: &Verified, person: ObjectId) -> Facts {
     // The mark comes from the kind alone: a readable record without a name still says what it is (K5).
     let agent = match host.get(PERSON, person, call).await {
-        Ok(record) => Agent::of_kind(value(&record, "actor-kind").unwrap_or_default()),
+        Ok(record) => Agent::of_kind(value(&record, ACTOR_KIND).unwrap_or_default()),
         Err(_) => Agent::Unknown,
     };
     Facts { agent }

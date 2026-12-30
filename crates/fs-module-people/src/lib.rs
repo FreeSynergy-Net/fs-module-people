@@ -7,6 +7,7 @@
 mod directory;
 mod kind_change;
 mod me;
+mod names;
 
 pub use directory::{
     DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, MAX_UNMAPPED_LISTED,
@@ -16,3 +17,6 @@ pub use kind_change::{
     ACTOR_KINDS, KindChanged, MAX_OPEN_RECORDS, MAX_REASON_BYTES, actor_kind_change,
 };
 pub use me::{MeCreated, MeFault, me_choose, me_create, person_delete, person_publish};
+pub use names::{
+    Agent, MAX_NAMES_PAGE, MAX_NAMES_SCANNED, NameRow, NamesFault, NamesPage, names_find, names_get,
+};

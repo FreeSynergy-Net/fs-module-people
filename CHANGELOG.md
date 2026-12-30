@@ -7,6 +7,7 @@ Version = tag.
 AI-written (Claude Sonnet 5.5). The module moves to the core line: a breaking release, no shim, no alias of the old words.
 
 - Changed (breaking): the repository and the module are `fs-module-people`; the sheet is `fsp/1` with ONE kind `person` (object `Person`) and the kind `primary` (object `Primary`, one record per owner); the old kinds `people` (the anchor) and `profile` are gone. The anchor is the actor the door stamps: the read-only `describes` is filled by the host from the stamp.
+- Added: the names words `names_get` and `names_find` (name and agent mark only, a page bound, an opaque cursor)
 - Added: the native `person.publish` (the owner's own hand hides or publishes a record) and `actor.kind.change` as request and overlay (the kinds `actor-view` and `kind-request`; it never writes the target's record)
 - Added: the natives `me.create`, `person.me.choose`, `person.delete` over the host words `module_write_*`, the directory contract (`PersonDirectory`) for the accounts connection.
 - Removed (breaking): the crates `fs-person`, `fs-person-ai`, `fs-person-service` (the service on the rpc 0.17 family), the generated catalog of the old contract, the old command keys (`person.profile.create`, `person.update`, `people.get`, `people.list`, `people.search`): the host's generic words replace them. The AI section (`person.ai.*`) is declared in the sheet and follows in a later release.

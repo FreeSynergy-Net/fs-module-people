@@ -24,6 +24,14 @@ pub enum MeFault {
     NotDescribingYou,
     /// The record is the primary one of the caller: choose another first.
     IsPrimary,
+    /// The kind is not one a person may hold a contact to be (`person`, `ai`, `bot`, `machine`).
+    UnknownKind,
+    /// A kind change needs its reason.
+    ReasonRequired,
+    /// The reason is longer than the bound.
+    ReasonTooLong,
+    /// The record describes the caller's own actor: nobody changes their own kind this way.
+    DescribesYou,
 }
 
 impl MeFault {
@@ -34,6 +42,10 @@ impl MeFault {
             Self::Host(refusal) => refusal.code().to_owned(),
             Self::NotDescribingYou => "not-describing-you".to_owned(),
             Self::IsPrimary => "is-primary".to_owned(),
+            Self::UnknownKind => "unknown-kind".to_owned(),
+            Self::ReasonRequired => "reason-required".to_owned(),
+            Self::ReasonTooLong => "reason-too-long".to_owned(),
+            Self::DescribesYou => "describes-you".to_owned(),
         }
     }
 }

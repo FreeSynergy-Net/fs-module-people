@@ -327,6 +327,39 @@ field = [
   { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "people.primary-person" },
 ]
 
+# The overlay of a person's own view of an actor ("I hold that this actor is kind K, reason R"): owned and seen by the caller only, written only
+# by the native `actor.kind.change`; it never travels as the target's own value. One per (owner, target): the native rewrites the open one.
+[[kinds]]
+kind = "actor-view"
+object = "ActorView"
+ai_access = "no"
+label = "people.actor-view"
+names = "kind"
+sets = [{ set = "records", version = 1 }]
+word_written = ["target", "kind", "reason"]
+field = [
+  { name = "target", basic = "reference", target = "Person", required = true, read_only = true, label = "people.view-target" },
+  { name = "kind", basic = "text", required = true, read_only = true, label = "people.actor-kind" },
+  { name = "reason", basic = "text", required = true, read_only = true, label = "people.actor-kind-reason" },
+]
+
+# The request to the owner of a record to change its kind mark: owned by the asking person, written only by `actor.kind.change`, ONE open request
+# per (asker, target) (the native rewrites it: the newest replaces the older). The target's own record is never written by it: only the
+# owner's confirmation changes the mark. CARD: the owner of the target must SEE the request (a sight "owner of the referenced record"), not built.
+[[kinds]]
+kind = "kind-request"
+object = "KindRequest"
+ai_access = "no"
+label = "people.kind-request"
+names = "kind"
+sets = [{ set = "records", version = 1 }]
+word_written = ["target", "kind", "reason"]
+field = [
+  { name = "target", basic = "reference", target = "Person", required = true, read_only = true, label = "people.request-target" },
+  { name = "kind", basic = "text", required = true, read_only = true, label = "people.actor-kind" },
+  { name = "reason", basic = "text", required = true, read_only = true, label = "people.actor-kind-reason" },
+]
+
 # The narrow reading other modules get over the host (natives `people.names.get`, `people.names.find`, `person.facts`): the display name and the
 # mark; the actor id of `describes` does not leave (the neighbour read never carries the actor id). The group module's need for the account key is a card (CHECKLIST).
 [projections.names]

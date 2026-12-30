@@ -22,7 +22,7 @@ async fn the_sheet_registers_its_kinds() {
         .expect("the people sheet loads and registers");
     assert_eq!(rig.sheet.module.to_string(), "people");
     let keys: Vec<_> = rig.sheet.kinds.iter().map(|k| k.key.as_str()).collect();
-    assert_eq!(keys, ["person", "primary"]);
+    assert_eq!(keys, ["person", "primary", "actor-view", "kind-request"]);
 }
 
 #[tokio::test]

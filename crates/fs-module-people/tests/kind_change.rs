@@ -119,7 +119,7 @@ async fn the_kind_and_the_reason_are_checked_before_anything_is_written() {
         assert_eq!(refused, fault);
     }
     let held = rig.host.list("KindRequest", &ada, None, 10).await.unwrap();
-    assert!(held.records.is_empty());
+    assert_eq!(held.records.len(), 0);
 }
 
 #[tokio::test]

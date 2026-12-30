@@ -127,17 +127,14 @@ async fn upsert(
             next => after = next,
         }
     };
-    match open {
-        Some((id, revision)) => {
-            host.module_write_update(kind_name, id, key, revision, given, grant, now)
-                .await?;
-            Ok((id, true))
-        }
-        None => {
-            let made = host
-                .module_write_create(kind_name, key, given, grant, now)
-                .await?;
-            Ok((made.id, false))
-        }
+    if let Some((id, revision)) = open {
+        host.module_write_update(kind_name, id, key, revision, given, grant, now)
+            .await?;
+        Ok((id, true))
+    } else {
+        let made = host
+            .module_write_create(kind_name, key, given, grant, now)
+            .await?;
+        Ok((made.id, false))
     }
 }

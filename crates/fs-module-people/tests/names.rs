@@ -139,7 +139,7 @@ async fn contact_with_kind(
         values.push(("name".to_owned(), name.to_owned()));
     }
     rig.host
-        .create("Person", &values, &ada.write().unwrap(), at)
+        .module_write_create("Person", &rig.key, &values, &ada.write().unwrap(), at)
         .await
         .unwrap()
         .id

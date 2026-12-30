@@ -5,7 +5,8 @@ use std::sync::Mutex;
 
 use fs_core_objects::ObjectId;
 use fs_module_people::{
-    DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, PersonDirectory,
+    DirectoryAccount, DirectoryFault, MAX_ACCOUNT_BYTES, MAX_NAME_BYTES, MAX_UNMAPPED_LISTED,
+    PersonDirectory,
 };
 
 fn id(n: u8) -> ObjectId {
@@ -69,7 +70,7 @@ fn the_words_of_the_faults_are_stable() {
         "directory-not-possible"
     );
     assert_eq!(
-        DirectoryFault::Unmapped(vec![id(1)]).word(),
+        DirectoryFault::unmapped(vec![id(1)]).word(),
         "directory-unmapped"
     );
     assert_eq!(
@@ -158,4 +159,27 @@ async fn a_directory_binds_pends_and_disables_without_unbinding() {
     fake.remove(id(9)).await.unwrap();
     let after = fake.read(id(1)).await.unwrap().expect("still bound");
     assert!(!after.enabled(), "remove disables, it never unbinds");
+}
+
+/// The list of people left out is bounded: the first ones are named, the count is the whole.
+#[test]
+fn the_people_left_out_are_listed_up_to_a_bound_and_counted_in_all() {
+    let many: Vec<ObjectId> = (0..=u8::MAX).map(id).collect();
+    let fault = DirectoryFault::unmapped(many);
+    match fault {
+        DirectoryFault::Unmapped { listed, total } => {
+            assert_eq!(listed.len(), MAX_UNMAPPED_LISTED);
+            assert_eq!(total, 256);
+            assert_eq!(listed[0], id(0));
+        }
+        other => panic!("not unmapped: {other:?}"),
+    }
+    let few = DirectoryFault::unmapped(vec![id(1), id(2)]);
+    assert_eq!(
+        few,
+        DirectoryFault::Unmapped {
+            listed: vec![id(1), id(2)],
+            total: 2
+        }
+    );
 }

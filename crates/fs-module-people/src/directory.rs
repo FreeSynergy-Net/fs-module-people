@@ -19,6 +19,8 @@ use fs_core_objects::ObjectId;
 pub const MAX_NAME_BYTES: usize = 256;
 /// The longest account id, in bytes.
 pub const MAX_ACCOUNT_BYTES: usize = 128;
+/// The most people an [`DirectoryFault::Unmapped`] names; the rest is counted, never listed.
+pub const MAX_UNMAPPED_LISTED: usize = 64;
 
 /// A character that never belongs in a display name: a control character (newline, NUL) or a bidirectional control (it can reorder
 /// what a reader sees) or a line or paragraph separator (U+2028, U+2029: not controls, but they break a line).
@@ -101,13 +103,30 @@ pub enum DirectoryFault {
     Refused,
     /// The directory cannot do this call, or the value given is not one a directory can hold (the word names what).
     NotPossible(&'static str),
-    /// Everything else was applied; these people have no account in the directory and were left out.
-    Unmapped(Vec<ObjectId>),
+    /// Everything else was applied; some people have no account in the directory and were left out. At most [`MAX_UNMAPPED_LISTED`]
+    /// of them are named (build it with [`DirectoryFault::unmapped`]); `total` counts all of them.
+    Unmapped {
+        /// The first people left out, at most [`MAX_UNMAPPED_LISTED`].
+        listed: Vec<ObjectId>,
+        /// How many people were left out in all.
+        total: usize,
+    },
     /// The account would be bound to an existing person: nothing is bound until that person confirmed (the person is named).
     Pending(ObjectId),
 }
 
 impl DirectoryFault {
+    /// The fault for the people left out: the first [`MAX_UNMAPPED_LISTED`] are named, the count is the whole.
+    #[must_use]
+    pub fn unmapped(mut left_out: Vec<ObjectId>) -> Self {
+        let total = left_out.len();
+        left_out.truncate(MAX_UNMAPPED_LISTED);
+        Self::Unmapped {
+            listed: left_out,
+            total,
+        }
+    }
+
     /// The stable word of the fault.
     #[must_use]
     pub const fn word(&self) -> &'static str {
@@ -115,7 +134,7 @@ impl DirectoryFault {
             Self::Unreachable => "directory-unreachable",
             Self::Refused => "directory-refused",
             Self::NotPossible(_) => "directory-not-possible",
-            Self::Unmapped(_) => "directory-unmapped",
+            Self::Unmapped { .. } => "directory-unmapped",
             Self::Pending(_) => "directory-pending",
         }
     }

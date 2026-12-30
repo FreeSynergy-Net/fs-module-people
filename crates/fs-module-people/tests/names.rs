@@ -126,3 +126,50 @@ async fn person_facts_never_says_no_for_what_it_does_not_know() {
         Agent::Unknown
     );
 }
+
+async fn contact_with_kind(
+    rig: &fs_core_objects_kit::Rig,
+    name: &str,
+    kind: &str,
+    at: i64,
+) -> fs_core_objects::ObjectId {
+    let ada = me(1);
+    let mut values = vec![("actorKind".to_owned(), kind.to_owned())];
+    if !name.is_empty() {
+        values.push(("name".to_owned(), name.to_owned()));
+    }
+    rig.host
+        .create("Person", &values, &ada.write().unwrap(), at)
+        .await
+        .unwrap()
+        .id
+}
+
+#[tokio::test]
+async fn person_facts_says_yes_for_kind_ai_and_no_for_kind_person() {
+    let rig = rig().await;
+    let ada = me(1);
+    let bot = contact_with_kind(&rig, "Robo", "ai", T0 + 1).await;
+    let human = contact_with_kind(&rig, "Hal", "person", T0 + 2).await;
+    let mark = |id| fs_module_people::person_facts(&rig.host, &ada, id);
+    assert_eq!(mark(bot).await.agent, Agent::Yes);
+    assert_eq!(mark(human).await.agent, Agent::No);
+}
+
+#[tokio::test]
+async fn person_facts_reads_the_mark_from_the_kind_alone_even_without_a_name() {
+    let rig = rig().await;
+    let ada = me(1);
+    let nameless = contact_with_kind(&rig, "", "ai", T0 + 1).await;
+    assert_eq!(
+        fs_module_people::person_facts(&rig.host, &ada, nameless)
+            .await
+            .agent,
+        Agent::Yes
+    );
+    assert_eq!(
+        names_get(&rig.host, &ada, nameless).await.unwrap_err(),
+        NamesFault::UnknownRecord,
+        "the names word still needs a name"
+    );
+}

@@ -209,8 +209,9 @@ pub struct Facts {
 /// `person.facts`: the agent mark of one person record. It never says `No` for what it does not know: a record that is absent, unseen or
 /// empty answers [`Agent::Unknown`] (the caller cannot tell the cases apart, so nothing leaks about records of others).
 pub async fn person_facts(host: &ObjectHost, call: &Verified, person: ObjectId) -> Facts {
-    let agent = match names_get(host, call, person).await {
-        Ok(row) => row.agent,
+    // The mark comes from the kind alone: a readable record without a name still says what it is (K5).
+    let agent = match host.get(PERSON, person, call).await {
+        Ok(record) => Agent::of_kind(value(&record, "actorKind").unwrap_or_default()),
         Err(_) => Agent::Unknown,
     };
     Facts { agent }

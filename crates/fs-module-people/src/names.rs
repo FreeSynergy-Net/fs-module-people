@@ -197,3 +197,21 @@ fn parse_cursor(text: &str) -> Result<(String, String), NamesFault> {
         .map(|(name, id)| (name.to_owned(), id.to_owned()))
         .ok_or(NamesFault::BadCursor)
 }
+
+/// What the module knows about a person, for the word `person.facts`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Facts {
+    /// Whether the actor is an agent. A record this caller cannot read, an empty record and a record without a kind answer `Unknown`,
+    /// never `No`.
+    pub agent: Agent,
+}
+
+/// `person.facts`: the agent mark of one person record. It never says `No` for what it does not know: a record that is absent, unseen or
+/// empty answers [`Agent::Unknown`] (the caller cannot tell the cases apart, so nothing leaks about records of others).
+pub async fn person_facts(host: &ObjectHost, call: &Verified, person: ObjectId) -> Facts {
+    let agent = match names_get(host, call, person).await {
+        Ok(row) => row.agent,
+        Err(_) => Agent::Unknown,
+    };
+    Facts { agent }
+}

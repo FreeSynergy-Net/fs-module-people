@@ -98,3 +98,31 @@ async fn names_find_filters_by_the_text_in_any_case_and_refuses_a_bad_limit_or_c
         NamesFault::BadCursor
     );
 }
+
+#[tokio::test]
+async fn person_facts_never_says_no_for_what_it_does_not_know() {
+    let rig = rig().await;
+    let ada = me(1);
+    let own = me_create(&rig.host, &rig.key, "Ada", &ada.write().unwrap(), T0 + 1)
+        .await
+        .unwrap()
+        .person;
+    assert_eq!(
+        fs_module_people::person_facts(&rig.host, &ada, own)
+            .await
+            .agent,
+        Agent::Unknown
+    );
+    let bea = me(2);
+    let theirs = me_create(&rig.host, &rig.key, "Bea", &bea.write().unwrap(), T0 + 2)
+        .await
+        .unwrap()
+        .person;
+    // a record the caller cannot read looks like an unknown one
+    assert_eq!(
+        fs_module_people::person_facts(&rig.host, &ada, theirs)
+            .await
+            .agent,
+        Agent::Unknown
+    );
+}

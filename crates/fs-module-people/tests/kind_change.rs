@@ -63,7 +63,7 @@ async fn a_kind_change_writes_the_callers_overlay_and_a_request_and_never_the_ta
     );
     // the record of the target is untouched: its owner still reads no kind mark
     let row = rig.host.get("Person", target, &ada).await.unwrap();
-    assert_ne!(value(&row, "actorKind").as_deref(), Some("ai"));
+    assert_ne!(value(&row, "actor-kind").as_deref(), Some("ai"));
     assert_eq!(row.revision, 1, "the target record was not written");
 }
 

@@ -119,7 +119,7 @@ fn row_of(record: &fs_core_objects_host::RecordRow) -> Option<NameRow> {
     Some(NameRow {
         person: record.id,
         name: name.to_owned(),
-        agent: Agent::of_kind(value(record, "actorKind").unwrap_or_default()),
+        agent: Agent::of_kind(value(record, "actor-kind").unwrap_or_default()),
     })
 }
 
@@ -211,7 +211,7 @@ pub struct Facts {
 pub async fn person_facts(host: &ObjectHost, call: &Verified, person: ObjectId) -> Facts {
     // The mark comes from the kind alone: a readable record without a name still says what it is (K5).
     let agent = match host.get(PERSON, person, call).await {
-        Ok(record) => Agent::of_kind(value(&record, "actorKind").unwrap_or_default()),
+        Ok(record) => Agent::of_kind(value(&record, "actor-kind").unwrap_or_default()),
         Err(_) => Agent::Unknown,
     };
     Facts { agent }

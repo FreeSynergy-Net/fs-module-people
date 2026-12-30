@@ -134,7 +134,7 @@ async fn contact_with_kind(
     at: i64,
 ) -> fs_core_objects::ObjectId {
     let ada = me(1);
-    let mut values = vec![("actorKind".to_owned(), kind.to_owned())];
+    let mut values = vec![("actor-kind".to_owned(), kind.to_owned())];
     values.push(("name".to_owned(), name.to_owned()));
     rig.host
         .module_write_create("Person", &rig.key, &values, &ada.write().unwrap(), at)

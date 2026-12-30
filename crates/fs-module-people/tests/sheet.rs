@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use fs_object_kit::{Rig, me};
+use fs_core_objects_kit::{Rig, me};
 
 const T0: i64 = 1_794_823_200_000;
 

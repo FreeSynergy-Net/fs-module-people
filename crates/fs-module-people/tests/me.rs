@@ -3,13 +3,13 @@
 mod common;
 
 use common::{T0, rig};
-use fs_core_contract::Acting;
-use fs_core_object_host::Refusal;
+use fs_connection_local_contract::Acting;
+use fs_core_objects_host::Refusal;
+use fs_core_objects_kit::{call, me, person, run_call};
 use fs_core_value::BasicValue as _;
 use fs_module_people::{MeFault, me_choose, me_create};
-use fs_object_kit::{call, me, person, run_call};
 
-fn value(row: &fs_core_object_host::RecordRow, name: &str) -> Option<String> {
+fn value(row: &fs_core_objects_host::RecordRow, name: &str) -> Option<String> {
     row.values
         .iter()
         .find(|(n, _)| n == name)

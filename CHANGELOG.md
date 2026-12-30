@@ -6,6 +6,8 @@ Version = tag.
 
 AI-written (Claude Sonnet 5.5). The module moves to the core line: a breaking release, no shim, no alias of the old words.
 
+- The objects host crates follow the plural wave (AI-written, Claude Sonnet 5.5): `fs-object` is `fs-core-objects`, `fs-core-object-host` is `fs-core-objects-host`, `fs-object-kit` is `fs-core-objects-kit` (all 0.11.0), `fs-core-door-client` is `fs-door-client`, the test-only `fs-core-contract` is `fs-connection-local-contract`; the CI patch names the pushed host head (person feed, served kinds). No change of a word, a sheet or a native.
+
 - Changed (breaking): the repository and the module are `fs-module-people`; the sheet is `fsp/1` with ONE kind `person` (object `Person`) and the kind `primary` (object `Primary`, one record per owner); the old kinds `people` (the anchor) and `profile` are gone. The anchor is the actor the door stamps: the read-only `describes` is filled by the host from the stamp.
 - Added: the natives `me.create`, `person.me.choose`, `person.delete` over the host words `module_write_*`, the directory contract (`PersonDirectory`) for the accounts connection.
 - Removed (breaking): the crates `fs-person`, `fs-person-ai`, `fs-person-service` (the service on the rpc 0.17 family), the generated catalog of the old contract, the old command keys (`person.profile.create`, `person.update`, `people.get`, `people.list`, `people.search`): the host's generic words replace them. The AI section (`person.ai.*`) is declared in the sheet and follows in a later release.

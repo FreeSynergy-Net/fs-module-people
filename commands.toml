@@ -98,6 +98,32 @@ question = "person.ask.delete"
 help = { text = "person.help.delete", topic = "person-delete" }
 
 [[commands]]
+capability = "person.publish"
+object = "Person"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.publish"
+access = "write"
+help = { text = "person.help.publish", topic = "person-publish" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+required = true
+label = "person.param.publish-id"
+hint = "person.hint.publish-id"
+order = 1
+
+[[commands.params]]
+path = "published"
+type = "flag"
+required = true
+label = "person.param.published"
+hint = "person.hint.published"
+order = 2
+
+[[commands]]
 capability = "actor.kind.change"
 object = "Person"
 activity = "Update"

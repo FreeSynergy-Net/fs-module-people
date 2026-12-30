@@ -13,4 +13,4 @@ pub use directory::{
     PersonDirectory,
 };
 pub use kind_change::{ACTOR_KINDS, KindChanged, MAX_REASON_BYTES, actor_kind_change};
-pub use me::{MeCreated, MeFault, me_choose, me_create, person_delete};
+pub use me::{MeCreated, MeFault, me_choose, me_create, person_delete, person_publish};

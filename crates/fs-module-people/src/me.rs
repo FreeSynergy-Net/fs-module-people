@@ -188,3 +188,25 @@ pub async fn person_delete(
         .await?;
     Ok(())
 }
+
+/// `person.publish`: sets whether the person record `person` is published (read by the neighbour modules through the names words). The
+/// owner's own hand only: the host refuses a run, an AI, a bot and a machine, and a record of another person is unseen. The record is read
+/// first and rewritten under the revision that was read, so a change in between answers `changed` instead of overwriting it.
+///
+/// # Errors
+/// [`MeFault::Host`]: `record-unseen` (absent, trashed, another's), `actor-not-a-person`, `changed`.
+pub async fn person_publish(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    person: ObjectId,
+    published: bool,
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<(), MeFault> {
+    let call = grant.call();
+    let row = host.get(PERSON, person, call).await?;
+    let given = vec![("published".to_owned(), published.to_string())];
+    host.module_write_update(PERSON, person, key, row.revision, &given, grant, now)
+        .await?;
+    Ok(())
+}

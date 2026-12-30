@@ -30,6 +30,8 @@ pub enum MeFault {
     ReasonRequired,
     /// The reason is longer than the bound.
     ReasonTooLong,
+    /// The caller holds too many open kind records to look through them all (see `MAX_OPEN_RECORDS`): refused, never cut.
+    TooManyOpen,
     /// The record describes the caller's own actor: nobody changes their own kind this way.
     DescribesYou,
 }
@@ -46,6 +48,7 @@ impl MeFault {
             Self::ReasonRequired => "reason-required".to_owned(),
             Self::ReasonTooLong => "reason-too-long".to_owned(),
             Self::DescribesYou => "describes-you".to_owned(),
+            Self::TooManyOpen => "too-many-open".to_owned(),
         }
     }
 }

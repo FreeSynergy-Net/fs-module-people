@@ -175,3 +175,48 @@ async fn a_machine_seat_and_an_unseen_record_are_refused() {
     .unwrap_err();
     assert_eq!(refused.word(), "record-unseen");
 }
+
+#[tokio::test]
+async fn a_list_longer_than_the_bound_is_refused_and_never_cut() {
+    let rig = rig().await;
+    let ada = me(1);
+    let grant = ada.write().unwrap();
+    let mut targets = Vec::new();
+    for n in 0..fs_module_people::MAX_OPEN_RECORDS + 2 {
+        let made = rig
+            .host
+            .create(
+                "Person",
+                &[("name".to_owned(), format!("Contact {n}"))],
+                &grant,
+                T0 + 1,
+            )
+            .await
+            .unwrap();
+        targets.push(made.id);
+    }
+    let mut refused = None;
+    for target in &targets {
+        match actor_kind_change(&rig.host, &rig.key, *target, "ai", "why", &grant, T0 + 5).await {
+            Ok(_) => {}
+            Err(fault) => {
+                refused = Some(fault);
+                break;
+            }
+        }
+    }
+    assert_eq!(refused, Some(MeFault::TooManyOpen));
+    // the first target still has exactly its one open request: nothing was duplicated by a cut list
+    let again = actor_kind_change(
+        &rig.host,
+        &rig.key,
+        targets[0],
+        "bot",
+        "later",
+        &grant,
+        T0 + 6,
+    )
+    .await
+    .unwrap();
+    assert!(again.replaced);
+}

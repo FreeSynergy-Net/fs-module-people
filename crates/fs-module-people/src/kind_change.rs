@@ -3,13 +3,14 @@
 //!
 //! Pattern: Request/Confirm - the word writes two records the CALLER owns and never a foreign one: the overlay of the caller's own view
 //! ("I hold that this actor is kind K, reason R", shown to the caller at once) and a request to the owner of the target record to change
-//! its mark. Only that owner's confirmation (his own hand through the normal owner write) changes the record itself. The overlay never
+//! its mark. The two writes are independent: the overlay stands alone (it is the caller's own view and needs nobody's answer); the request
+//! may fail after it, and a repeated call rewrites both. Only that owner's confirmation (his own hand through the normal owner write) changes the record itself. The overlay never
 //! travels as the target's own value.
 
 use fs_door_client::WriteGrant;
 
 use fs_core_objects::ObjectId;
-use fs_core_objects_host::{ModuleKey, ObjectHost, Refusal};
+use fs_core_objects_host::{ModuleKey, ObjectHost};
 use fs_core_value::BasicValue as _;
 
 use crate::MeFault;
@@ -22,8 +23,10 @@ const REQUEST: &str = "KindRequest";
 pub const ACTOR_KINDS: [&str; 4] = ["person", "ai", "bot", "machine"];
 /// The longest reason, in bytes.
 pub const MAX_REASON_BYTES: usize = 500;
-/// How many of the caller's own records are looked through to find the open one of a target.
-const SCAN: usize = 500;
+/// How many of the caller's own records of one kind are looked through to find the open one of a target (a person holds far fewer open
+/// requests); a longer list is refused, never cut: a cut list would hide the open request and make a second one.
+pub const MAX_OPEN_RECORDS: usize = 200;
+const PAGE: usize = 50;
 
 /// What `actor.kind.change` made.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,7 +44,7 @@ pub struct KindChanged {
 /// One open request per (caller, target): the newest replaces the older one. The record of the target is never written.
 ///
 /// # Errors
-/// [`MeFault::UnknownKind`], [`MeFault::ReasonRequired`], [`MeFault::ReasonTooLong`], [`MeFault::DescribesYou`] (the caller is the actor the
+/// [`MeFault::UnknownKind`], [`MeFault::ReasonRequired`], [`MeFault::ReasonTooLong`], [`MeFault::DescribesYou`], [`MeFault::TooManyOpen`] (more than [`MAX_OPEN_RECORDS`] open records of the caller: refused, never cut; the caller is the actor the
 /// record describes: nobody changes their own kind this way); [`MeFault::Host`]: `actor-not-a-person` (a run, an AI, a bot, a machine, a
 /// delegated call), `record-unseen` (absent, trashed, not visible to the caller), `changed`.
 pub async fn actor_kind_change(
@@ -97,29 +100,38 @@ async fn upsert(
     given: &[(String, String)],
     grant: &WriteGrant<'_>,
     now: i64,
-) -> Result<(ObjectId, bool), Refusal> {
+) -> Result<(ObjectId, bool), MeFault> {
     let call = grant.call();
     let wanted = target.canonical();
-    let held = host.list(kind_name, call, None, SCAN).await?;
-    let open = held.records.iter().find(|record| {
-        record
-            .values
-            .iter()
-            .any(|(name, value)| name == "target" && *value == wanted)
-    });
+    let mut seen = 0_usize;
+    let mut after = None;
+    let open = loop {
+        let page = host.list(kind_name, call, after.as_ref(), PAGE).await?;
+        seen += page.records.len();
+        let found = page
+            .records
+            .into_iter()
+            .find(|record| {
+                record
+                    .values
+                    .iter()
+                    .any(|(name, value)| name == "target" && *value == wanted)
+            })
+            .map(|record| (record.id, record.revision));
+        if found.is_some() {
+            break found;
+        }
+        match page.next {
+            None => break None,
+            Some(_) if seen >= MAX_OPEN_RECORDS => return Err(MeFault::TooManyOpen),
+            next => after = next,
+        }
+    };
     match open {
-        Some(record) => {
-            host.module_write_update(
-                kind_name,
-                record.id,
-                key,
-                record.revision,
-                given,
-                grant,
-                now,
-            )
-            .await?;
-            Ok((record.id, true))
+        Some((id, revision)) => {
+            host.module_write_update(kind_name, id, key, revision, given, grant, now)
+                .await?;
+            Ok((id, true))
         }
         None => {
             let made = host

@@ -359,6 +359,9 @@ names = "actorKind"
 ai_access = "no"
 sees = [{ published = true }]
 sets = [{ set = "records.read", version = 1 }]
+# the module's own words write these two fields (names are the kebab-case form the host stores: actorKind -> actor-kind); one anchor per person (a second me.create answers one-per-owner-taken)
+word_written = ["actor-kind", "published"]
+one_per_owner = true
 
 # what the anchor says it is (core.human): written only by me.create; the names projection of the host reads it
 [[kinds.field]]
@@ -385,6 +388,8 @@ ai_access = "no"
 label = "person.profile"
 names = "name"
 sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
+# written only by the module's own words: me.create (the profile that describes me and its kind mark), person.me.choose (describes), actor.kind.change (kind mark); create and update never write them
+word_written = ["describes", "actor-kind", "actor-kind-reason"]
 # The generic `delete` (it moves a record to the trash) does not exist for this kind: the me profile must never be trashed, so the trash is
 # entered only through the native `person.delete` (human-only, the revision the person saw, me refused). `purge` stays generic: only a
 # TRASHED profile can be purged, and the person's own act needs the revision the person saw (tighten-only; joint answer of the advisors, 22.12.).

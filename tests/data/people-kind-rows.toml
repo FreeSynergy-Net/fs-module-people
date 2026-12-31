@@ -1,0 +1,106 @@
+# Case table of the people kinds (data, read by the module test once the conversion is in). Each row was PROVED on the host rig (C2, host 10e3d6fb, module write path)
+# against the sheet commands.toml of this repository. Names of fields are the kebab-case form the host stores (actorKind -> actor-kind).
+# row = one call; given = what the caller passes; as = who calls; expect = the answer.
+
+[[row]]
+id = "p1"
+what = "me.create writes the anchor Person"
+kind = "people"
+word = "me.create"
+as = "person-a"
+given = { actor-kind = "human", published = true }
+expect = "ok"
+
+[[row]]
+id = "p2"
+what = "a second anchor for the same owner is refused"
+kind = "people"
+word = "me.create"
+as = "person-a"
+after = ["p1"]
+given = { actor-kind = "human" }
+expect = "one-per-owner-taken"
+
+[[row]]
+id = "p3"
+what = "the profile that describes me is written by the module word, with describes and the kind mark"
+kind = "profile"
+word = "me.create"
+as = "person-a"
+after = ["p1"]
+given = { name = "A", describes = "<id of p1>", actor-kind = "human" }
+expect = "ok"
+
+[[row]]
+id = "p4"
+what = "a generic create cannot set describes (the anchor cannot be re-pointed)"
+kind = "profile"
+word = "create"
+as = "person-a"
+given = { name = "B", describes = "<id of p1>" }
+expect = "field-read-only"
+
+[[row]]
+id = "p5"
+what = "a generic create with a name only works"
+kind = "profile"
+word = "create"
+as = "person-a"
+given = { name = "B" }
+expect = "ok"
+
+[[row]]
+id = "p6"
+what = "the owner reads the own anchor"
+kind = "people"
+word = "records.read"
+as = "person-a"
+after = ["p1"]
+expect = "seen"
+
+[[row]]
+id = "p7"
+what = "another person reads a PUBLISHED anchor"
+kind = "people"
+word = "records.read"
+as = "person-b"
+after = ["p1"]
+expect = "seen"
+
+[[row]]
+id = "p8"
+what = "another person gets nothing of an UNPUBLISHED anchor"
+kind = "people"
+word = "records.read"
+as = "person-b"
+given = { anchor = "unpublished" }
+expect = "record-unseen"
+
+# Rows the host does NOT prove and the module word must (CHECKLIST: the Rust side):
+[[row]]
+id = "p9"
+what = "describes must name the caller's OWN anchor (the host does not check it)"
+kind = "profile"
+word = "me.create"
+as = "person-b"
+given = { name = "C", describes = "<id of the anchor of person-a>" }
+expect = "refused"
+proved_by = "module"
+
+[[row]]
+id = "p10"
+what = "person.me.choose moves describes to an existing profile of the caller, human only, not while another profile describes me"
+kind = "profile"
+word = "person.me.choose"
+as = "person-a"
+expect = "ok-or-rejected"
+proved_by = "module"
+
+[[row]]
+id = "p11"
+what = "actor.kind.change updates the kind mark through the module word, never through update"
+kind = "profile"
+word = "actor.kind.change"
+as = "person-a"
+expect = "ok"
+proved_by = "module"

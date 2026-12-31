@@ -1,0 +1,92 @@
+# The fixed sample set of the people module for the first start (task 5 of the first-program list): five people, each a Person (the anchor record) and
+# one Profile that describes it. EVERYTHING here is fictional: names, addresses, mail and phone numbers are invented (example.org / 555 numbers) and say
+# nothing about a real person. Ids 1 and 12 are the entries of the shared sample directory (Amara Zolenko, Tariq Lindqvist), so calendar, tasks and people
+# show the same two people; 21 to 23 exist only here. The set is import data (TOML, CLAUDE.md section 8): the host's shelf serves it, programs point to
+# the source id and ship no copy. Field names are the names of the sheet in commands.toml (the host stores them kebab-case); `describes` names the Person
+# the profile belongs to; `actorKind` is `human` or `ai`; `published` = other people may read the anchor whole.
+source = "people.sample"
+
+[[people]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000001"
+actorKind = "human"
+published = true
+
+[[profile]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000101"
+name = "Amara Zolenko"
+describes = "urn:uuid:00000000-0000-7000-8000-000000000001"
+actorKind = "human"
+emails = ["amara@example.org", "amara.zolenko@example.net"]
+phones = ["+49 30 5550 0101"]
+organizations = ["Quillon Team"]
+titles = ["Coordinator"]
+addresses = ["Musterweg 12, 10115 Berlin"]
+notes = "The one person of this installation: the anchor (me)."
+
+[[people]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000012"
+actorKind = "human"
+published = true
+
+[[profile]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000112"
+name = "Tariq Lindqvist"
+describes = "urn:uuid:00000000-0000-7000-8000-000000000012"
+actorKind = "human"
+emails = ["tariq.lindqvist@example.org"]
+phones = ["+46 8 555 0112"]
+organizations = ["Tamarind Works Ltd"]
+titles = ["Engineer"]
+addresses = []
+notes = "Works with Tamarind Works on the shared builds."
+
+[[people]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000021"
+actorKind = "human"
+published = true
+
+[[profile]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000121"
+name = "Ilse Brandmark"
+describes = "urn:uuid:00000000-0000-7000-8000-000000000021"
+actorKind = "human"
+emails = ["ilse@example.org"]
+phones = []
+organizations = ["Garden Collective"]
+titles = ["Treasurer"]
+addresses = ["Lindenallee 4, 04109 Leipzig"]
+notes = "Keeps the books of the garden working days."
+
+[[people]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000022"
+actorKind = "human"
+published = false
+
+[[profile]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000122"
+name = "Okonkwo Adeyemi"
+describes = "urn:uuid:00000000-0000-7000-8000-000000000022"
+actorKind = "human"
+emails = ["okonkwo@example.org"]
+phones = ["+234 1 555 0122"]
+organizations = []
+titles = []
+addresses = []
+notes = "Neighbour; helps with the Friday lunch."
+
+[[people]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000023"
+actorKind = "ai"
+published = true
+
+[[profile]]
+id = "urn:uuid:00000000-0000-7000-8000-000000000123"
+name = "Assistent Sol"
+describes = "urn:uuid:00000000-0000-7000-8000-000000000023"
+actorKind = "ai"
+emails = ["assistent.sol@example.org"]
+phones = []
+organizations = []
+titles = ["Assistant"]
+addresses = []
+notes = "An AI assistant of this installation (marked as such)."

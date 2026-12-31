@@ -1,3 +1,5 @@
+format = "fsp/1"
+role = "module"
 # Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-person-service/data/commands.json is the embedded copy.
 # `object`, `activity`, `human_only`: what the wrapper asks before a command runs (contract 0.6.0). Human-only are `me.create`, `person.me.choose` and `person.delete` (they cannot be taken back or change who the person is); for all commands PersonRules refuse every non-person.
 module = "person"
@@ -351,12 +353,21 @@ hint = "person.hint.limit"
 [[kinds]]
 kind = "people"
 object = "Person"
+# RN-6: the shown name of a person is the names projection of the host (the profile that describes it); until a field of the anchor can carry a name this key names the one field it has (card in CHECKLIST)
+names = "actorKind"
 # the neighbour (the door-made read seat) reads the published persons whole; an AI reads none of them until the AI section of S4 says so
 ai_access = "no"
 sees = [{ published = true }]
 sets = [{ set = "records.read", version = 1 }]
 
 # what the anchor says it is (core.human): written only by me.create; the names projection of the host reads it
+[[kinds.field]]
+# who may read the person whole (the neighbour seat): read only here, set by a native word of the module (card in CHECKLIST: which word)
+name = "published"
+read_only = true
+basic = "flag"
+label = "person.published"
+
 [[kinds.field]]
 name = "actorKind"
 basic = "text"
@@ -368,7 +379,7 @@ label = "person.actor-kind"
 [[kinds]]
 kind = "profile"
 object = "ContactProfile"
-extends = ["Profile"]
+
 # a profile carries private records: no `published`, and an AI never reads it without the AI section of S4
 ai_access = "no"
 label = "person.profile"
@@ -394,24 +405,28 @@ label = "person.name"
 name = "emails"
 basic = "text"
 multiple = true
+max = 20
 label = "person.param.email"
 
 [[kinds.field]]
 name = "phones"
 basic = "text"
 multiple = true
+max = 20
 label = "person.param.phone"
 
 [[kinds.field]]
 name = "organizations"
 basic = "text"
 multiple = true
+max = 20
 label = "person.param.organization"
 
 [[kinds.field]]
 name = "titles"
 basic = "text"
 multiple = true
+max = 20
 label = "person.param.title"
 
 # an address is an owned Address kind later (advisors 21.12.); until that kind exists it is one text per item
@@ -419,6 +434,7 @@ label = "person.param.title"
 name = "addresses"
 basic = "text"
 multiple = true
+max = 20
 label = "person.param.address"
 
 [[kinds.field]]

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- The registry of our crates is read from the sparse index of the Repository: the address in `.cargo/config.toml` and the source lines of `Cargo.lock` are switched with the tool (`fs-ci pin-deps --registry`); no package or version changes. (AI-assisted by Claude Sonnet 5.5)
+
 ## 0.9.1
 
 - Changed (release pipeline; AI help, Claude Sonnet 5.5): the pin: the workflows (`check`, `release`, `semver`, `windows`) call the tool at the round commit `4e2217bd`, whose `fs-blueprint` reads the `projections` field of `commands.toml`. The release run of the tag v0.9.0 stopped at the package step on that field ("unknown field `projections`"), so 0.9.0 was never packaged; 0.9.1 is the same code, version and pin only.
